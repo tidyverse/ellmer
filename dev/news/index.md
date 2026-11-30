@@ -10,6 +10,11 @@
   [`models_openrouter()`](https://ellmer.tidyverse.org/dev/reference/chat_openrouter.md)
   ([@nbenn](https://github.com/nbenn),
   [\#1083](https://github.com/tidyverse/ellmer/issues/1083)).
+- [`chat_deepseek()`](https://ellmer.tidyverse.org/dev/reference/chat_deepseek.md)
+  now supports `params(reasoning_effort = ...)` and sends previous
+  thinking back to the model
+  ([@songyue-chen](https://github.com/songyue-chen),
+  [\#1229](https://github.com/tidyverse/ellmer/issues/1229)).
 - [`chat_openrouter()`](https://ellmer.tidyverse.org/dev/reference/chat_openrouter.md)
   no longer errors when `chat_structured()` is used with a
   `required = FALSE` type and an OpenAI model

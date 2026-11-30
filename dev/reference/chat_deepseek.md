@@ -7,6 +7,13 @@ Sign up at <https://platform.deepseek.com>.
 Built on top of
 [`chat_openai_compatible()`](https://ellmer.tidyverse.org/dev/reference/chat_openai_compatible.md).
 
+### Thinking
+
+DeepSeek models think by default. Use `reasoning_effort` in
+[`params()`](https://ellmer.tidyverse.org/dev/reference/params.md) to
+control this: `"low"`, `"high"` (the default), or `"max"`, or `"none"`
+to turn thinking off. `"medium"` is treated as `"high"`.
+
 ### Known limitations
 
 - Structured data extraction is not supported.
