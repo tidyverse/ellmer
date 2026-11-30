@@ -5,7 +5,7 @@ http_interactions:
     body:
       string: '{"messages":[{"role":"system","content":"Always use a tool to answer.
         Reply with ''It is ____.''."},{"role":"user","content":[{"type":"text","text":"What''s
-        the current date in Y-M-D format?"}]}],"model":"gpt-5.6-luna","seed":1014,"reasoning_effort":"none","stream":false,"tools":[{"type":"function","function":{"name":"current_date","description":"Return
+        the current date in YYYY-MM-DD format?"}]}],"model":"gpt-5.6-luna","seed":1014,"reasoning_effort":"none","stream":false,"tools":[{"type":"function","function":{"name":"current_date","description":"Return
         the current date","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}}},{"type":"function","function":{"name":"current_month","description":"Return
         the full name of the current month","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}}}]}'
   response:
@@ -17,34 +17,35 @@ http_interactions:
       - CF-Ray
       alt-svc: h3=":443"; ma=86400
       cf-cache-status: DYNAMIC
-      cf-ray: a5441db4eab471c9-LHR
+      cf-ray: a62968f57c4d26c6-LHR
       content-encoding: br
       content-type: application/json
-      date: Mon, 02 Nov 2026 15:19:12 GMT
+      date: Mon, 30 Nov 2026 11:11:13 GMT
       openai-organization: user-k8m6yzpx9oqbrzisf5xeeeap
-      openai-processing-ms: '817'
+      openai-processing-ms: '785'
       openai-project: proj_1zyW3RxIpA38KxiYN69dBj4g
       openai-version: '2020-10-01'
       server: cloudflare
-      set-cookie: __cf_bm=WNp_kIrAo4GmTrcYmlqQAEx8_bv5EO2zqK8bMKDZKsE-1793632750.8722746-1.0.1.1-FjoN55MQDzRNzUQv._xAp3t2kYjm.l2vX.SU1warc0ZxgSg6qxKlFNLELKq1mb0bmljBsB.cEI_bf_nbdN57WKvYLjdi8QBnYEOw4_LhGULKjaKT2kAshQTIcmf.vk3v;
-        HttpOnly; SameSite=None; Secure; Path=/; Domain=api.openai.com; Expires=Mon,
-        02 Nov 2026 15:49:12 GMT
+      set-cookie: __cf_bm=zNkdQshQogE9EddBvZ1HoW3bP.uQ5hsbZfQlkMI5ocA-1796037072.2374127-1.0.1.1-6L9K55_Dnmw3.m_H9uEgy878N_V8Op3XCQd1TE38mcCSNZz76jJnxG1PKwj0WJpyFExC2vl_RxyL0PPqWiT3lYnn0xJd.RDOeJM9F3sft3f7hhB_STRoNeAA4Y_mA97R;
+        HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com;
+        Expires=Mon, 30 Nov 2026 11:41:13 GMT
       strict-transport-security: max-age=31536000; includeSubDomains; preload
+      vary: Origin
       x-content-type-options: nosniff
       x-openai-proxy-wasm: v0.1
       x-ratelimit-limit-requests: '5000'
       x-ratelimit-limit-tokens: '2000000'
       x-ratelimit-remaining-requests: '4999'
-      x-ratelimit-remaining-tokens: '1999973'
+      x-ratelimit-remaining-tokens: '1999972'
       x-ratelimit-reset-requests: 12ms
       x-ratelimit-reset-tokens: 0s
-      x-request-id: req_38f569e2f8924d7185f92a9fe1bfd282
+      x-request-id: req_08bc49e4d4ef4f379a90694e436d3eef
     body:
       string: |
         {
-          "id": "chatcmpl-Efo6RGjlTeYvzbWP9bQMaQPBni2XB",
+          "id": "chatcmpl-EptZpnwZC4T4COWxZFujIm68iyvxb",
           "object": "chat.completion",
-          "created": 1793632751,
+          "created": 1796037073,
           "model": "gpt-5.6-luna",
           "choices": [
             {
@@ -54,7 +55,7 @@ http_interactions:
                 "content": null,
                 "tool_calls": [
                   {
-                    "id": "call_b8BfFnlX7cydOHwyE5cdehu3",
+                    "id": "call_E82IIRr7YR6URyLk9qdYd5P9",
                     "type": "function",
                     "function": {
                       "name": "current_date",
@@ -87,14 +88,14 @@ http_interactions:
           "service_tier": "default",
           "system_fingerprint": null
         }
-  recorded_at: 2026-11-02 15:19:12
+  recorded_at: 2026-11-30 11:11:13
 - request:
     method: POST
     uri: https://api.openai.com/v1/chat/completions
     body:
       string: '{"messages":[{"role":"system","content":"Always use a tool to answer.
         Reply with ''It is ____.''."},{"role":"user","content":[{"type":"text","text":"What''s
-        the current date in Y-M-D format?"}]},{"role":"assistant","tool_calls":[{"id":"call_b8BfFnlX7cydOHwyE5cdehu3","function":{"name":"current_date","arguments":"{}"},"type":"function"}]},{"role":"tool","content":"2024-01-01","tool_call_id":"call_b8BfFnlX7cydOHwyE5cdehu3"}],"model":"gpt-5.6-luna","seed":1014,"reasoning_effort":"none","stream":false,"tools":[{"type":"function","function":{"name":"current_date","description":"Return
+        the current date in YYYY-MM-DD format?"}]},{"role":"assistant","tool_calls":[{"id":"call_E82IIRr7YR6URyLk9qdYd5P9","function":{"name":"current_date","arguments":"{}"},"type":"function"}]},{"role":"tool","content":"2024-01-01","tool_call_id":"call_E82IIRr7YR6URyLk9qdYd5P9"}],"model":"gpt-5.6-luna","seed":1014,"reasoning_effort":"none","stream":false,"tools":[{"type":"function","function":{"name":"current_date","description":"Return
         the current date","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}}},{"type":"function","function":{"name":"current_month","description":"Return
         the full name of the current month","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}}}]}'
   response:
@@ -106,34 +107,35 @@ http_interactions:
       - CF-Ray
       alt-svc: h3=":443"; ma=86400
       cf-cache-status: DYNAMIC
-      cf-ray: a5441dc06f3871c9-LHR
+      cf-ray: a62969035b8c26c6-LHR
       content-encoding: br
       content-type: application/json
-      date: Mon, 02 Nov 2026 15:19:14 GMT
+      date: Mon, 30 Nov 2026 11:11:15 GMT
       openai-organization: user-k8m6yzpx9oqbrzisf5xeeeap
-      openai-processing-ms: '978'
+      openai-processing-ms: '823'
       openai-project: proj_1zyW3RxIpA38KxiYN69dBj4g
       openai-version: '2020-10-01'
       server: cloudflare
-      set-cookie: __cf_bm=iyJ5dY11jFr8Tqbmd2sXrHD6bP6KLjaw1pA0JrugrcU-1793632752.7059014-1.0.1.1-33hMxjcCX9_RKBSVlbTIva7PKUxZlX_2JMixtLUm.GJQR1rfmj1_.2PcjrLXUFGybZbTzrZEDPz.UFuz8mxFrJPgG1nJ9r5rRDZMOrcMs8tuULfibVBm5.7eoTU_l3WW;
-        HttpOnly; SameSite=None; Secure; Path=/; Domain=api.openai.com; Expires=Mon,
-        02 Nov 2026 15:49:14 GMT
+      set-cookie: __cf_bm=S57W4DZZJscnEibJbwPoPFycXFnzFFKlLN7pDQ5boZI-1796037074.4521174-1.0.1.1-_2v4.DZrgM_D2ZHvyu3hULP0IVeKt8zDYZIMmzLBvkaDFPn4ZDNSOz.VwpDKPLaOOlCG9D1JRET4iU.jre68D6y3dy_OSfgmK5Uil9To1V.YbN1wT16Xh.gO4wHVPT5R;
+        HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com;
+        Expires=Mon, 30 Nov 2026 11:41:15 GMT
       strict-transport-security: max-age=31536000; includeSubDomains; preload
+      vary: Origin
       x-content-type-options: nosniff
       x-openai-proxy-wasm: v0.1
       x-ratelimit-limit-requests: '5000'
       x-ratelimit-limit-tokens: '2000000'
       x-ratelimit-remaining-requests: '4999'
-      x-ratelimit-remaining-tokens: '1999969'
+      x-ratelimit-remaining-tokens: '1999967'
       x-ratelimit-reset-requests: 12ms
       x-ratelimit-reset-tokens: 0s
-      x-request-id: req_6698971b19fa4e07ac31f7617ceb40de
+      x-request-id: req_808a2213b0e24df1af6f6712ee04db94
     body:
       string: |
         {
-          "id": "chatcmpl-Efo6TOAciEEUrivXu6dZDdYF5VqFg",
+          "id": "chatcmpl-EptZqYGXyHZnOGSO3U6dlJniHFkYF",
           "object": "chat.completion",
-          "created": 1793632753,
+          "created": 1796037074,
           "model": "gpt-5.6-luna",
           "choices": [
             {
@@ -166,14 +168,14 @@ http_interactions:
           "service_tier": "default",
           "system_fingerprint": null
         }
-  recorded_at: 2026-11-02 15:19:14
+  recorded_at: 2026-11-30 11:11:15
 - request:
     method: POST
     uri: https://api.openai.com/v1/chat/completions
     body:
       string: '{"messages":[{"role":"system","content":"Always use a tool to answer.
         Reply with ''It is ____.''."},{"role":"user","content":[{"type":"text","text":"What''s
-        the current date in Y-M-D format?"}]},{"role":"assistant","tool_calls":[{"id":"call_b8BfFnlX7cydOHwyE5cdehu3","function":{"name":"current_date","arguments":"{}"},"type":"function"}]},{"role":"tool","content":"2024-01-01","tool_call_id":"call_b8BfFnlX7cydOHwyE5cdehu3"},{"role":"assistant","content":[{"type":"text","text":"It
+        the current date in YYYY-MM-DD format?"}]},{"role":"assistant","tool_calls":[{"id":"call_E82IIRr7YR6URyLk9qdYd5P9","function":{"name":"current_date","arguments":"{}"},"type":"function"}]},{"role":"tool","content":"2024-01-01","tool_call_id":"call_E82IIRr7YR6URyLk9qdYd5P9"},{"role":"assistant","content":[{"type":"text","text":"It
         is 2024-01-01."}]},{"role":"user","content":[{"type":"text","text":"What month
         is it? Provide the full name"}]}],"model":"gpt-5.6-luna","seed":1014,"reasoning_effort":"none","stream":false,"tools":[{"type":"function","function":{"name":"current_date","description":"Return
         the current date","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}}},{"type":"function","function":{"name":"current_month","description":"Return
@@ -187,34 +189,35 @@ http_interactions:
       - CF-Ray
       alt-svc: h3=":443"; ma=86400
       cf-cache-status: DYNAMIC
-      cf-ray: a5441dcbbca371c9-LHR
+      cf-ray: a629690d095e26c6-LHR
       content-encoding: br
       content-type: application/json
-      date: Mon, 02 Nov 2026 15:19:15 GMT
+      date: Mon, 30 Nov 2026 11:11:17 GMT
       openai-organization: user-k8m6yzpx9oqbrzisf5xeeeap
-      openai-processing-ms: '840'
+      openai-processing-ms: '509'
       openai-project: proj_1zyW3RxIpA38KxiYN69dBj4g
       openai-version: '2020-10-01'
       server: cloudflare
-      set-cookie: __cf_bm=eNsBHyfYnNP15bpn4vOE3SOh4Z.6fivuKUqiVWjCYfw-1793632754.5468254-1.0.1.1-jWCMeZuZyNEzb_R0TTZSG4FuU5W_o0BIYebhdWzaAYTUJPAevKl9gv798N7d_STI4Z_nPP76w5v3fKT6QPNGQAX3ylMpk4WBFsXIqYGVNcA4SQthS6XYKej2S38ySM8q;
-        HttpOnly; SameSite=None; Secure; Path=/; Domain=api.openai.com; Expires=Mon,
-        02 Nov 2026 15:49:15 GMT
+      set-cookie: __cf_bm=KE8XXPg5uJteQuLwXOW8OOkdYGUZ_2lCQHRViZx5n4E-1796037076.0101368-1.0.1.1-W1kwMq_x9zFx3pHbT6LteY4MWWbadAH4z2wDiAbGZMazsiJBJrme0BfWncasivRKHFFTe0ClMAX41c1_yn37Ued6LhePsfPD6jrpEzwY2hKrKrTJiYQSE_wnYj5oaFxX;
+        HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com;
+        Expires=Mon, 30 Nov 2026 11:41:17 GMT
       strict-transport-security: max-age=31536000; includeSubDomains; preload
+      vary: Origin
       x-content-type-options: nosniff
       x-openai-proxy-wasm: v0.1
       x-ratelimit-limit-requests: '5000'
       x-ratelimit-limit-tokens: '2000000'
       x-ratelimit-remaining-requests: '4999'
-      x-ratelimit-remaining-tokens: '1999953'
+      x-ratelimit-remaining-tokens: '1999951'
       x-ratelimit-reset-requests: 12ms
       x-ratelimit-reset-tokens: 1ms
-      x-request-id: req_63f0671d3b174f8e8fcbfea3af116cd2
+      x-request-id: req_32e2956110d54ffc94a7530494d9a029
     body:
       string: |
         {
-          "id": "chatcmpl-Efo6VxTMQUXKnRXNBjok1Oc2j0LHL",
+          "id": "chatcmpl-EptZsiXTtCpsxrYi5obIE3tA4cDQ3",
           "object": "chat.completion",
-          "created": 1793632755,
+          "created": 1796037076,
           "model": "gpt-5.6-luna",
           "choices": [
             {
@@ -224,7 +227,7 @@ http_interactions:
                 "content": null,
                 "tool_calls": [
                   {
-                    "id": "call_mSYjyXmNmI8qZU8DmOXVgs1q",
+                    "id": "call_rbC2YpwKGsK5eMeBA9P5iw2Q",
                     "type": "function",
                     "function": {
                       "name": "current_month",
@@ -257,16 +260,16 @@ http_interactions:
           "service_tier": "default",
           "system_fingerprint": null
         }
-  recorded_at: 2026-11-02 15:19:16
+  recorded_at: 2026-11-30 11:11:17
 - request:
     method: POST
     uri: https://api.openai.com/v1/chat/completions
     body:
       string: '{"messages":[{"role":"system","content":"Always use a tool to answer.
         Reply with ''It is ____.''."},{"role":"user","content":[{"type":"text","text":"What''s
-        the current date in Y-M-D format?"}]},{"role":"assistant","tool_calls":[{"id":"call_b8BfFnlX7cydOHwyE5cdehu3","function":{"name":"current_date","arguments":"{}"},"type":"function"}]},{"role":"tool","content":"2024-01-01","tool_call_id":"call_b8BfFnlX7cydOHwyE5cdehu3"},{"role":"assistant","content":[{"type":"text","text":"It
+        the current date in YYYY-MM-DD format?"}]},{"role":"assistant","tool_calls":[{"id":"call_E82IIRr7YR6URyLk9qdYd5P9","function":{"name":"current_date","arguments":"{}"},"type":"function"}]},{"role":"tool","content":"2024-01-01","tool_call_id":"call_E82IIRr7YR6URyLk9qdYd5P9"},{"role":"assistant","content":[{"type":"text","text":"It
         is 2024-01-01."}]},{"role":"user","content":[{"type":"text","text":"What month
-        is it? Provide the full name"}]},{"role":"assistant","tool_calls":[{"id":"call_mSYjyXmNmI8qZU8DmOXVgs1q","function":{"name":"current_month","arguments":"{}"},"type":"function"}]},{"role":"tool","content":"February","tool_call_id":"call_mSYjyXmNmI8qZU8DmOXVgs1q"}],"model":"gpt-5.6-luna","seed":1014,"reasoning_effort":"none","stream":false,"tools":[{"type":"function","function":{"name":"current_date","description":"Return
+        is it? Provide the full name"}]},{"role":"assistant","tool_calls":[{"id":"call_rbC2YpwKGsK5eMeBA9P5iw2Q","function":{"name":"current_month","arguments":"{}"},"type":"function"}]},{"role":"tool","content":"February","tool_call_id":"call_rbC2YpwKGsK5eMeBA9P5iw2Q"}],"model":"gpt-5.6-luna","seed":1014,"reasoning_effort":"none","stream":false,"tools":[{"type":"function","function":{"name":"current_date","description":"Return
         the current date","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}}},{"type":"function","function":{"name":"current_month","description":"Return
         the full name of the current month","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}}}]}'
   response:
@@ -278,34 +281,35 @@ http_interactions:
       - CF-Ray
       alt-svc: h3=":443"; ma=86400
       cf-cache-status: DYNAMIC
-      cf-ray: a5441dd758eb71c9-LHR
+      cf-ray: a62969191d5026c6-LHR
       content-encoding: br
       content-type: application/json
-      date: Mon, 02 Nov 2026 15:19:17 GMT
+      date: Mon, 30 Nov 2026 11:11:19 GMT
       openai-organization: user-k8m6yzpx9oqbrzisf5xeeeap
-      openai-processing-ms: '994'
+      openai-processing-ms: '801'
       openai-project: proj_1zyW3RxIpA38KxiYN69dBj4g
       openai-version: '2020-10-01'
       server: cloudflare
-      set-cookie: __cf_bm=wSO36h9VBe8Jd39NxrQxubRZMPll3cDxp18uovVjYhM-1793632756.3780107-1.0.1.1-z7SavhsKLwOs4w2hdhgLg8hPi6Jjx5r5BVgWP9E0AfouFezUY74aYywFW74xqupthAP2v5.6KNLe961uiAnY4AIYiHUC25E1Ql5ghSV9pNKSnZOWEppndKFNXVu4xKMP;
-        HttpOnly; SameSite=None; Secure; Path=/; Domain=api.openai.com; Expires=Mon,
-        02 Nov 2026 15:49:17 GMT
+      set-cookie: __cf_bm=W6pdIVS2jVRGLDDnbCjcVz_BVYEl8m1dpyfc97c9jiU-1796037077.940483-1.0.1.1-9ub8aNeX2PnS5K6UKPvgJd_XJvADZVHKOoeCDUB3l_8mDGnaaTJfSTm64i4N_wa1VeH97mgEE.BVl_AMebma7sOl8YL8dwqAy.ROJ1KPAi43rHrlnQtCoz_te2JqWQVD;
+        HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com;
+        Expires=Mon, 30 Nov 2026 11:41:19 GMT
       strict-transport-security: max-age=31536000; includeSubDomains; preload
+      vary: Origin
       x-content-type-options: nosniff
       x-openai-proxy-wasm: v0.1
       x-ratelimit-limit-requests: '5000'
       x-ratelimit-limit-tokens: '2000000'
       x-ratelimit-remaining-requests: '4999'
-      x-ratelimit-remaining-tokens: '1999949'
+      x-ratelimit-remaining-tokens: '1999946'
       x-ratelimit-reset-requests: 12ms
       x-ratelimit-reset-tokens: 1ms
-      x-request-id: req_f7f0447eb9064991b48b8aa86672d7f3
+      x-request-id: req_98248ad25c974839b907e9d3e45cf18f
     body:
       string: |
         {
-          "id": "chatcmpl-Efo6Wn8WFcqxnGPq21DJlSu53sVXT",
+          "id": "chatcmpl-EptZuqrrFVaeyDjOtHYdCGuBPcOoR",
           "object": "chat.completion",
-          "created": 1793632756,
+          "created": 1796037078,
           "model": "gpt-5.6-luna",
           "choices": [
             {
@@ -338,5 +342,5 @@ http_interactions:
           "service_tier": "default",
           "system_fingerprint": null
         }
-  recorded_at: 2026-11-02 15:19:17
+  recorded_at: 2026-11-30 11:11:19
 recorded_with: VCR-vcr/2.1.0
