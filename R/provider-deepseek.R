@@ -21,7 +21,7 @@ NULL
 #' @param api_key `r lifecycle::badge("deprecated")` Use `credentials` instead.
 #' @param credentials `r api_key_param("DEEPSEEK_API_KEY")`
 #' @param base_url The base URL to the endpoint; the default uses DeepSeek.
-#' @param model `r param_model("deepseek-v4-flash")`
+#' @param model `r param_model("deepseek-flash")`
 #' @inherit chat_openai return
 #' @examples
 #' \dontrun{
@@ -39,7 +39,7 @@ chat_deepseek <- function(
   echo = NULL,
   api_headers = character()
 ) {
-  model <- set_default(model, "deepseek-v4-flash")
+  model <- set_default(model, "deepseek-flash")
   echo <- check_echo(echo)
 
   credentials <- as_credentials(
@@ -167,6 +167,10 @@ method(models_list, ProviderDeepSeek) <- function(provider) {
   id <- map_chr(json$data, "[[", "id")
   owned_by <- map_chr(json$data, "[[", "owned_by")
 
-  df <- data.frame(id = id, owned_by = owned_by)
+  df <- data.frame(
+    id = id,
+    owned_by = owned_by,
+    max_context_length = map_token_limit(json$data, "context_window")
+  )
   cbind(df, match_prices(provider@name, df$id))
 }

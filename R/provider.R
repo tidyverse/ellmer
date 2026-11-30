@@ -41,6 +41,15 @@ Provider <- new_class(
   )
 )
 
+# Get all properties of a provider as a named list, skipping the deprecated
+# ones since reading them triggers a deprecation warning. Once the deprecated
+# properties are removed (#1098) this can be replaced by S7::props().
+provider_props <- function(x, hide = character()) {
+  hide <- c(hide, "model", "params", "extra_args")
+  names <- setdiff(prop_names(x), hide)
+  set_names(lapply(names, \(name) prop(x, name)), names)
+}
+
 # Default S7 print calls every getter, which would trigger the deprecation
 # warnings. Remove along with the deprecated properties (#1098).
 method(print, Provider) <- function(x, ...) {
@@ -49,18 +58,37 @@ method(print, Provider) <- function(x, ...) {
 }
 
 provider_print <- function(x, hide = character()) {
-  hide <- c(hide, "model", "params", "extra_args")
-  names <- setdiff(prop_names(x), hide)
-  props <- set_names(lapply(names, \(name) prop(x, name)), names)
   cat("<", class(x)[[1]], ">\n", sep = "")
-  str(
-    props,
-    no.list = TRUE,
-    give.attr = FALSE,
-    comp.str = "@ ",
-    indent.str = " "
-  )
+  props <- provider_props(x, hide)
+  names <- format(names(props))
+  for (i in seq_along(props)) {
+    cat(" @ ", names[[i]], ":", sep = "")
+    str_prop(props[[i]])
+  }
   invisible(x)
+}
+
+# Mirrors S7's str_inline(): R 4.7.0 moved the space after a label from the
+# nested str() call to the caller, so print it here on every version.
+str_prop <- function(x) {
+  if (is.function(x)) {
+    attr(x, "srcref") <- NULL
+  }
+  needs_space <- if (getRversion() >= "4.7.0") {
+    TRUE
+  } else if (is.environment(x)) {
+    !inherits(x, "S7_object")
+  } else if (is.object(x)) {
+    is.data.frame(x)
+  } else if (is.list(x)) {
+    length(x) > 0
+  } else {
+    is.function(x)
+  }
+  if (needs_space) {
+    cat(" ")
+  }
+  utils::str(x, give.attr = FALSE, nest.lev = 1, indent.str = "  ..")
 }
 
 test_provider <- function(name = "", base_url = "", ...) {
@@ -271,6 +299,20 @@ method(value_tokens, Provider) <- function(provider, json) {
   tokens()
 }
 
+# Number of reasoning tokens in the response, or NULL if the provider does
+# not report them separately. Used for the gen_ai.usage.reasoning.output_tokens
+# span attribute.
+value_reasoning_tokens <- new_generic(
+  "value_reasoning_tokens",
+  "provider",
+  function(provider, json) {
+    S7_dispatch()
+  }
+)
+method(value_reasoning_tokens, Provider) <- function(provider, json) {
+  NULL
+}
+
 value_finish_reason <- new_generic(
   "value_finish_reason",
   "provider",
@@ -361,6 +403,62 @@ method(models_list, Provider) <- function(provider) {
 
 method(models_list, new_S3_class("Chat")) <- function(provider) {
   models_list(provider$get_provider())
+}
+
+model_max_context_length <- function(provider, model) {
+  models <- model_listing(provider)
+  if (is.null(models) || !has_name(models, "max_context_length")) {
+    return(NA_integer_)
+  }
+
+  idx <- match_model_id(model, models$id)
+  models$max_context_length[idx]
+}
+
+the$model_listings <- new_environment()
+
+# Lists the provider's models once per session. A listing that fails isn't
+# cached, so a later call can try again.
+model_listing <- function(provider) {
+  key <- paste(provider@name, provider@base_url, sep = "|")
+  if (env_has(the$model_listings, key)) {
+    return(the$model_listings[[key]])
+  }
+
+  models <- try_fetch(
+    models_list(provider),
+    not_implemented = function(cnd) NULL,
+    httr2_error = function(cnd) NULL
+  )
+  if (!is.null(models)) {
+    the$model_listings[[key]] <- models
+  }
+  models
+}
+
+# Anthropic lists older models only as dated snapshots, so an undated alias
+# like `claude-sonnet-4-5` matches `claude-sonnet-4-5-20250929`, or the latest
+# snapshot if there are several. Ollama lists models without their default
+# `:latest` tag. OpenRouter lists models with a vendor prefix, like
+# `openai/gpt-6.1-terra`.
+match_model_id <- function(model, ids) {
+  model <- sub(":latest$", "", model)
+  if (model %in% ids) {
+    return(match(model, ids))
+  }
+
+  prefixed <- which(endsWith(ids, paste0("/", model)))
+  if (length(prefixed) == 1) {
+    return(prefixed)
+  }
+
+  date <- substring(ids, nchar(model) + 2)
+  is_snapshot <- startsWith(ids, paste0(model, "-")) & grepl("^[0-9]{8}$", date)
+  snapshots <- ids[is_snapshot]
+  if (length(snapshots) == 0) {
+    return(NA_integer_)
+  }
+  match(max(snapshots), ids)
 }
 
 # Give a provider the chance to react to a model change, e.g. to swap in

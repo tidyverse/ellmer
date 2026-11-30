@@ -40,6 +40,11 @@
 # prop_whole_decimal validates inputs
 
     Code
+      check_prop()(1.5)
+    Output
+      <class>
+       @ prop: num 1.5
+    Code
       check_prop()("x")
     Condition
       Error:
@@ -51,11 +56,6 @@
       Error:
       ! <class> object properties are invalid:
       - @prop must be a whole number, not a double vector.
-    Code
-      check_prop()(1.5)
-    Output
-      <class>
-       @ prop: num 1.5
     Code
       check_prop(min = 1)(0)
     Condition

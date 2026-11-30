@@ -99,13 +99,13 @@ NULL
 #'   Not supported when `api = "responses"`, which caches automatically.
 #'
 #'   See details below.
-#' @param model `r param_model("us.anthropic.claude-sonnet-5", "models_aws_bedrock")`.
+#' @param model `r param_model("us.anthropic.claude-sonnet-5-5", "models_aws_bedrock")`.
 #'
 #'   While ellmer provides a default model, there's no guarantee that you'll
 #'   have access to it, so you'll need to specify a model that you can.
 #'   If you're using [cross-region inference](https://aws.amazon.com/blogs/machine-learning/getting-started-with-cross-region-inference-in-amazon-bedrock/),
 #'   you'll need to use the inference profile ID, e.g.
-#'   `model="us.anthropic.claude-sonnet-5"`.
+#'   `model="us.anthropic.claude-sonnet-5-5"`.
 #' @param params Common model parameters, usually created by [params()].
 #' @param api_args Named list of arbitrary extra arguments appended to the body
 #'   of every chat API call. Use `params` for common parameters. Model-specific
@@ -116,10 +116,16 @@ NULL
 #'   ```R
 #'   api_args = list(
 #'     additionalModelRequestFields = list(
-#'       thinking = list(type = "enabled", budget_tokens = 4000)
+#'       thinking = list(type = "adaptive"),
+#'       output_config = list(effort = "high")
 #'     )
 #'   )
 #'   ```
+#'
+#'   The example above uses adaptive thinking, which is what current Claude
+#'   models expect. Older models (before Claude Opus 4.6 and Sonnet 4.6) don't
+#'   support it; for those, set a fixed budget instead with
+#'   `thinking = list(type = "enabled", budget_tokens = 4000)`.
 #'
 #'   See <https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-call.html>
 #'   for more details.
@@ -129,8 +135,10 @@ NULL
 #'   `AWS_ENDPOINT_URL_BEDROCK_RUNTIME` for `"converse"`, and
 #'   `AWS_ENDPOINT_URL_BEDROCK_MANTLE` for `"messages"` and `"responses"`
 #'   (which append their API-specific path to the override).
-#'   `models_aws_bedrock()` talks to a different AWS service, so it honors
-#'   `AWS_ENDPOINT_URL_BEDROCK` instead.
+#'   For `"converse"`, `models_aws_bedrock()` lists models from a different
+#'   AWS service, so it honors `AWS_ENDPOINT_URL_BEDROCK` instead. For
+#'   `"messages"` and `"responses"`, it lists models from `base_url`, with
+#'   the API-specific path replaced by `/v1`.
 #' @inheritParams chat_openai
 #' @inherit chat_openai return
 #' @family chatbots
@@ -159,7 +167,7 @@ chat_aws_bedrock <- function(
   echo <- check_echo(echo)
 
   params <- params %||% params()
-  model <- set_default(model, "us.anthropic.claude-sonnet-5")
+  model <- set_default(model, "us.anthropic.claude-sonnet-5-5")
 
   provider <- provider_aws_bedrock(
     base_url = base_url,
@@ -291,7 +299,8 @@ method(models_list, ProviderAWSBedrock) <- function(provider) {
   df <- data.frame(
     id = map_chr(models, "[[", "modelId"),
     name = map_chr(models, "[[", "modelName"),
-    provider = map_chr(models, "[[", "providerName")
+    provider = map_chr(models, "[[", "providerName"),
+    max_context_length = rep(NA_integer_, length(models))
   )
   cbind(df, match_prices("AWS/Bedrock", df$id))
 }
@@ -473,12 +482,7 @@ method(chat_request, ProviderAWSBedrock) <- function(
   }))
 
   if (!is.null(type)) {
-    tool_def <- ToolDef(
-      function(...) {},
-      name = "structured_tool_call__",
-      description = "Extract structured data",
-      arguments = type_object(data = type)
-    )
+    tool_def <- structured_output_tool(provider, type)
     tools[[tool_def@name]] <- tool_def
     tool_choice <- list(tool = list(name = tool_def@name))
   } else {
@@ -543,6 +547,13 @@ method(stream_content, ProviderAWSBedrock) <- function(
     return(list(ContentText(text)))
   }
   list()
+}
+
+method(structured_output_tool, ProviderAWSBedrock) <- function(
+  provider,
+  type
+) {
+  new_structured_output_tool("structured_tool_call__", type)
 }
 
 method(stream_merge_chunks, ProviderAWSBedrock) <- function(
@@ -916,18 +927,24 @@ aws_base_request <- function(provider, req) {
 # OpenAI-shaped /v1/models, and AWS warns that only the id is reliable.
 # https://docs.aws.amazon.com/bedrock/latest/userguide/models-get-info.html
 aws_mantle_models <- function(provider) {
-  provider@base_url <- sprintf(
-    "https://bedrock-mantle.%s.api.aws/v1",
-    provider@region
-  )
+  provider@base_url <- aws_mantle_models_url(provider@base_url)
 
   req <- base_request(provider)
   req <- req_url_path_append(req, "/models")
   resp <- req_perform(req)
   json <- resp_body_json(resp)
 
-  df <- data.frame(id = map_chr(json$data, "[[", "id"))
+  df <- data.frame(
+    id = map_chr(json$data, "[[", "id"),
+    max_context_length = rep(NA_integer_, length(json$data))
+  )
   cbind(df, match_prices(provider@name, df$id))
+}
+
+# Change only the path, so that a custom base_url or
+# AWS_ENDPOINT_URL_BEDROCK_MANTLE also applies to model listing.
+aws_mantle_models_url <- function(base_url) {
+  sub("/(openai|anthropic)/v1/?$", "/v1", base_url)
 }
 
 aws_error_body <- function(resp) {

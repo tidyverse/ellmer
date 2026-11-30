@@ -121,7 +121,7 @@ dots_named <- function(...) {
   x
 }
 
-#' Are credentials avaiable?
+#' Are credentials available?
 #'
 #' Used for examples/testing.
 #'
@@ -265,6 +265,10 @@ match_prices <- function(provider, id) {
   p <- p[idx, c("cached_input", "input", "output")]
   rownames(p) <- NULL
   p
+}
+
+map_token_limit <- function(models, field) {
+  map_int(models, \(model) as.integer(model[[field]] %||% NA))
 }
 
 base64_enc <- function(path, raw) {

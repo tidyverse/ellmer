@@ -91,12 +91,14 @@ chat_portkey <- function(
 
 chat_portkey_test <- function(
   ...,
-  model = "@open-ai-virtual-7f0dcd/gpt-4.1-nano",
+  model = "@open-ai-virtual-7f0dcd/gpt-5.6-luna",
   params = NULL,
   echo = "none"
 ) {
   params <- params %||% params()
-  params$temperature <- params$temperature %||% 0
+  # Chat Completions only allows function tools on reasoning models when
+  # reasoning is turned off
+  params$reasoning_effort <- params$reasoning_effort %||% "none"
 
   chat_portkey(model = model, params = params, ..., echo = echo)
 }
@@ -152,6 +154,7 @@ method(models_list, ProviderPortkeyAI) <- function(provider) {
 
   data.frame(
     id = id,
-    slug = slug
+    slug = slug,
+    max_context_length = rep(NA_integer_, length(id))
   )
 }

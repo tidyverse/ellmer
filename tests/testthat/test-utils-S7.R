@@ -25,9 +25,9 @@ test_that("prop_whole_decimal validates inputs", {
     )
   }
   expect_snapshot(error = TRUE, {
+    check_prop()(1.5)
     check_prop()("x")
     check_prop()(c(1, 2))
-    check_prop()(1.5)
     check_prop(min = 1)(0)
     check_prop(max = -1)(0)
     check_prop(max = -1)(Inf)

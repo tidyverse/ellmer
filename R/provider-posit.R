@@ -25,7 +25,7 @@ NULL
 #'   credentials to use in place of the default OAuth device flow, either as a
 #'   named list of headers or as a function that modifies the request. You
 #'   should not usually need to set this.
-#' @param model `r param_model("claude-sonnet-5", "posit")`
+#' @param model `r param_model("claude-sonnet-5-5", "posit")`
 #' @param cache How long to cache inputs? Defaults to "5m" (five minutes).
 #'   Set to "none" to disable caching or "1h" to cache for one hour. This is
 #'   only supported for Claude models and is ignored for other models.
@@ -51,7 +51,7 @@ chat_posit <- function(
   echo = NULL
 ) {
   check_string(base_url)
-  model <- set_default(model, "claude-sonnet-5")
+  model <- set_default(model, "claude-sonnet-5-5")
   cache <- arg_match(cache)
   echo <- check_echo(echo)
 
@@ -117,7 +117,8 @@ models_posit <- function(
 
   data.frame(
     id = map_chr(json$chat, "[[", "id"),
-    name = map_chr(json$chat, "[[", "display_name")
+    name = map_chr(json$chat, "[[", "display_name"),
+    max_context_length = map_token_limit(json$chat, "max_context_length")
   )
 }
 

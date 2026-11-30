@@ -470,11 +470,11 @@ test_that("cross-region prefix is stripped for mantle but kept for converse", {
 
   expect_equal(
     chat_aws_bedrock(api = "messages")$get_model(),
-    "anthropic.claude-sonnet-5"
+    "anthropic.claude-sonnet-5-5"
   )
   expect_equal(
     chat_aws_bedrock(api = "converse")$get_model(),
-    "us.anthropic.claude-sonnet-5"
+    "us.anthropic.claude-sonnet-5-5"
   )
 })
 
@@ -602,6 +602,21 @@ test_that("aws_bedrock_models_url() resolves the model-listing endpoint", {
   expect_equal(
     aws_bedrock_models_url("https://gateway.example.com", "us-east-1"),
     "https://bedrock.example.com"
+  )
+})
+
+test_that("aws_mantle_models_url() lists models on the base_url host", {
+  expect_equal(
+    aws_mantle_models_url("https://bedrock-mantle.us-east-1.api.aws/openai/v1"),
+    "https://bedrock-mantle.us-east-1.api.aws/v1"
+  )
+  expect_equal(
+    aws_mantle_models_url("https://gateway.example.com/mantle/anthropic/v1/"),
+    "https://gateway.example.com/mantle/v1"
+  )
+  expect_equal(
+    aws_mantle_models_url("https://bedrock-mantle.us-east-1.api.aws/v1"),
+    "https://bedrock-mantle.us-east-1.api.aws/v1"
   )
 })
 

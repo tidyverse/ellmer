@@ -18,7 +18,11 @@ test_that("can make simple streaming request", {
 test_that("can list models", {
   vcr::local_cassette("anthropic-list-models")
 
-  test_models(models_anthropic)
+  models <- test_models(models_anthropic, has_max_context_length = TRUE)
+  expect_equal(
+    models$max_context_length[models$id == "claude-opus-5"],
+    1000000L
+  )
 })
 
 # Common provider interface -----------------------------------------------
@@ -476,6 +480,62 @@ test_that("stream_merge_chunks() handles citations_delta", {
   expect_equal(result$content[[1]]$text, "Hello")
   expect_length(result$content[[1]]$citations, 1)
   expect_equal(result$content[[1]]$citations[[1]]$url, "https://example.com")
+})
+
+test_that("stream_merge_chunks() takes cumulative usage from message_delta", {
+  provider <- chat_anthropic_test()$get_provider()
+  chunks <- list(
+    list(
+      type = "message_start",
+      message = list(
+        content = list(),
+        usage = list(
+          input_tokens = 2247,
+          cache_creation_input_tokens = 0,
+          output_tokens = 1
+        )
+      )
+    ),
+    list(
+      type = "message_delta",
+      delta = list(stop_reason = "end_turn"),
+      usage = list(
+        input_tokens = 2254,
+        cache_creation_input_tokens = 17269,
+        output_tokens = 40
+      )
+    )
+  )
+
+  completion <- NULL
+  for (chunk in chunks) {
+    completion <- stream_merge_chunks(provider, completion, chunk)
+  }
+
+  expect_equal(
+    value_tokens(provider, completion),
+    tokens(input = 2254 + 17269, output = 40, cached_input = 0)
+  )
+})
+
+test_that("redacted thinking blocks are kept and replayed", {
+  provider <- chat_anthropic_test()$get_provider()
+  result <- list(
+    content = list(
+      list(type = "thinking", thinking = "Hmm", signature = "sig"),
+      list(type = "redacted_thinking", data = "encrypted"),
+      list(type = "text", text = "Hello")
+    ),
+    usage = list(input_tokens = 1, output_tokens = 1)
+  )
+
+  turn <- value_turn(provider, test_model(), result)
+
+  expect_s7_class(turn@contents[[2]], ContentThinking)
+  expect_equal(
+    as_json(provider, turn@contents[[2]]),
+    list(type = "redacted_thinking", data = "encrypted")
+  )
 })
 
 test_that("stream_content() emits Anthropic citations after completed text", {
