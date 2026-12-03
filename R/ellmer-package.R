@@ -14,7 +14,6 @@ release_bullets <- function() {
   c(
     "Review the default models and update where appropriate",
     "Delete VCR cassettes, re-record with `vcr_rebuild()`, and review diffs",
-    "Run revdep checks and notify maintainers of any failures"
   )
 }
 
