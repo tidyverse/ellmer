@@ -178,21 +178,21 @@ method(chat_params, ProviderOpenRouter) <- function(provider, params) {
 
 # Authentication ---------------------------------------------------------------
 
+# Uses OPENROUTER_API_KEY if set, then a key cached on disk by an earlier
+# login, then a browser login. The cached key never expires, so it's checked
+# with OpenRouter once per chat object: a revoked key triggers a new login,
+# and a valid one has its cache file touched so httr2 doesn't prune it after
+# 30 days.
 default_openrouter_credentials <- function(error_call = caller_env()) {
   if (key_exists("OPENROUTER_API_KEY")) {
     return(\() key_get("OPENROUTER_API_KEY"))
   }
 
-  # A key obtained by logging in is cached on disk, so a non-interactive
-  # session on the same machine (e.g. Rscript or a render) can reuse it
-  # without being able to log in.
+  # A cached key also works in non-interactive sessions on the same machine.
   client <- openrouter_oauth_client()
   if (is_interactive() || openrouter_oauth_has_cache(client)) {
     checked <- FALSE
     return(function() {
-      # The cached key never expires, so httr2 would replay a revoked one
-      # forever. Check it with OpenRouter once per chat object instead, and
-      # clear it so the user is logged in again.
       if (!checked && openrouter_oauth_has_cache(client)) {
         cached <- oauth_token_cached(
           client,
@@ -200,9 +200,6 @@ default_openrouter_credentials <- function(error_call = caller_env()) {
           cache_disk = TRUE
         )
         if (openrouter_key_is_valid(cached$access_token)) {
-          # httr2 deletes cache files untouched for 30 days when it loads, and
-          # only rewrites a file when it refreshes an expired token, so mark
-          # the key as used ourselves.
           Sys.setFileTime(openrouter_oauth_cache_files(client), Sys.time())
         } else {
           openrouter_oauth_reset()
@@ -245,8 +242,6 @@ default_openrouter_credentials <- function(error_call = caller_env()) {
 openrouter_oauth_client <- function() {
   oauth_client(
     id = "ellmer",
-    # Required by oauth_client(), but unused: openrouter_oauth_flow() does its
-    # own exchange and the key never needs refreshing.
     token_url = "https://openrouter.ai/api/v1/auth/keys",
     name = "ellmer-openrouter"
   )
@@ -265,7 +260,7 @@ openrouter_oauth_has_cache <- function(client) {
 }
 
 openrouter_oauth_reset <- function() {
-  httr2::oauth_cache_clear(openrouter_oauth_client(), cache_disk = TRUE)
+  oauth_cache_clear(openrouter_oauth_client(), cache_disk = TRUE)
 }
 
 openrouter_key_is_valid <- function(key) {
@@ -299,7 +294,7 @@ openrouter_oauth_flow <- function(client, headless = is_hosted_session()) {
     code <- oauth_flow_auth_code_parse(query, state)
   }
 
-  openrouter_exchange_code(code, pkce$verifier)
+  openrouter_exchange_code(client, code, pkce$verifier)
 }
 
 # httr2's default redirect uri has no port; pick a free one like its own flow
@@ -323,8 +318,8 @@ openrouter_auth_url <- function(pkce, state = NULL, callback_url = NULL) {
   )
 }
 
-openrouter_exchange_code <- function(code, verifier) {
-  req <- request("https://openrouter.ai/api/v1/auth/keys")
+openrouter_exchange_code <- function(client, code, verifier) {
+  req <- request(client$token_url)
   req <- req_body_json(
     req,
     list(

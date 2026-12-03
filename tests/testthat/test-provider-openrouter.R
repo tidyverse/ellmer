@@ -48,7 +48,11 @@ test_that("exchanges the code for a key", {
     expect_snapshot(str(request_summary(req)))
     response_json(body = list(key = "sk-or-test"))
   })
-  token <- openrouter_exchange_code("code", "verifier")
+  token <- openrouter_exchange_code(
+    openrouter_oauth_client(),
+    "code",
+    "verifier"
+  )
   expect_equal(token$access_token, "sk-or-test")
 })
 
