@@ -18,7 +18,6 @@ NULL
 #'
 #' ## Known limitations
 #'
-#' * Structured data extraction is not supported.
 #' * PDFs are not supported.
 #'
 #' @export

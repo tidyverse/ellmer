@@ -29,7 +29,6 @@ test_that("supports tool calling", {
   test_tools_simple(chat_fun)
 })
 
-# Doesn't support data extraction
 test_that("can extract data", {
   chat_fun <- chat_deepseek
 
