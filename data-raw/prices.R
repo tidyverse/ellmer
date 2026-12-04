@@ -13,12 +13,21 @@ SCHEMA_VERSION <- 1L
 MIN_ELLMER_VERSION <- "0.5.0"
 
 litellm_url <- "https://raw.githubusercontent.com/BerriAI/litellm/refs/heads/main/model_prices_and_context_window.json"
+posit_url <- "https://assistant.posit.co/data/model-info.json"
 
 
 # --- fetch data --------------------------------------------------------------
 
 cli::cli_progress_step("Fetching litellm prices")
 litellm_prices <- jsonlite::read_json(litellm_url)
+
+cli::cli_progress_step("Fetching Posit AI prices")
+posit_info <- jsonlite::read_json(posit_url)
+stopifnot(
+  "Expected a Posit AI markup" = is.numeric(
+    posit_info$positAiPass$markupMultiplier
+  )
+)
 
 cli::cli_progress_step("Transforming prices")
 df <- tibble::enframe(litellm_prices, "model", "data")
@@ -76,39 +85,31 @@ prices <- all_prices |>
   distinct(provider, model, variant, .keep_all = TRUE) |>
   arrange(provider, model, variant)
 
-# Derive Posit AI pricing from lab rates, adjusted by the service's markup.
-# Gemma is served separately and entered manually.
-posit_claude_models <- c(
-  "claude-fable-5",
-  "claude-opus-4-8",
-  "claude-opus-4-7",
-  "claude-opus-4-6",
-  "claude-opus-4-5",
-  "claude-sonnet-4-6",
-  "claude-sonnet-4-5",
-  "claude-haiku-4-5"
-)
+# Posit AI publishes the model provider rates for its models along with the
+# markup the service applies. Models without `positAiPass` aren't served by
+# the gateway.
+posit_rates <- tibble::tibble(data = posit_info$models) |>
+  unnest_wider(data) |>
+  filter(!vapply(positAiPass, is.null, logical(1))) |>
+  select(model = "id", "tokenPricing") |>
+  unnest_wider(tokenPricing)
 
-posit_claude_prices <- prices |>
-  filter(provider == "Anthropic", model %in% posit_claude_models) |>
-  mutate(
+posit_prices <- posit_rates |>
+  transmute(
     provider = "Posit",
-    across(c(input, output, cached_input), \(x) round(x * 1.1, digits = 6))
+    model,
+    variant = "",
+    across(
+      c(
+        input = inputPerMillion,
+        output = outputPerMillion,
+        cached_input = cacheReadPerMillion
+      ),
+      \(x) round(x * posit_info$positAiPass$markupMultiplier, digits = 6)
+    )
   )
 
-# fmt: skip
-posit_other_prices <- tibble::tribble(
-  ~model,                      ~input, ~output, ~cached_input,
-  "google/gemma-4-26B-A4B-it", 0.30,   1.50,    0.03,
-) |>
-  mutate(provider = "Posit", variant = "") |>
-  select(provider, model, variant, input, output, cached_input)
-
-prices <- bind_rows(
-  prices,
-  posit_claude_prices,
-  posit_other_prices
-) |>
+prices <- bind_rows(prices, posit_prices) |>
   arrange(provider, model, variant)
 
 cli::cli_progress_done()
@@ -121,7 +122,8 @@ cli::cli_alert_info("Rows: {nrow(prices)}")
 cli::cli_alert_info("Providers: {n_distinct(prices$provider)}")
 
 stopifnot(
-  "Expected at least 1000 rows" = nrow(prices) >= 1000
+  "Expected at least 1000 rows" = nrow(prices) >= 1000,
+  "Expected at least 5 Posit models" = n_distinct(posit_prices$model) >= 5
 )
 validate_price_providers(
   prices,
