@@ -36,10 +36,9 @@ test_that("supports tool calling", {
 #   test_data_extraction(chat_fun)
 # })
 
-# # Doesn't support images
-# test_that("can use images", {
-#   chat_fun <- chat_deepseek_test
+test_that("can use images", {
+  chat_fun <- chat_deepseek
 
-#   test_images_inline(chat_fun)
-#   test_images_remote(chat_fun)
-# })
+  test_images_inline(chat_fun)
+  test_images_remote(chat_fun)
+})

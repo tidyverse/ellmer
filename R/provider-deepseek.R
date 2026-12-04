@@ -19,7 +19,7 @@ NULL
 #' ## Known limitations
 #'
 #' * Structured data extraction is not supported.
-#' * Images are not supported.
+#' * PDFs are not supported.
 #'
 #' @export
 #' @family chatbots
