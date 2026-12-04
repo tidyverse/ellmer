@@ -4,7 +4,7 @@
 * `chat_deepseek()` now supports `params(reasoning_effort = ...)` and sends previous thinking back to the model (@songyue-chen, #1229).
 * `chat_openrouter()` no longer errors when `chat_structured()` is used with a `required = FALSE` type and an OpenAI model (@thisisnic, #1222).
 * `chat_openrouter()` no longer errors with free models (@thisisnic, #1236).
-* `chat_posit()` now has prices for all models currently offered by Posit AI, including the default `claude-sonnet-5-5`, and `models_posit()` now includes them (@thisisnic, #1226).
+* `chat_posit()` and `models_posit()` now report prices for all current Posit AI models (@thisisnic, #1226).
 * `models_aws_bedrock()` with `api = "messages"` or `api = "responses"` now lists models from `base_url` and `AWS_ENDPOINT_URL_BEDROCK_MANTLE`, the same as chat requests (@karawoo, #1205).
 
 # ellmer 0.5.2

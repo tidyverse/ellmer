@@ -85,8 +85,9 @@ prices <- all_prices |>
   distinct(provider, model, variant, .keep_all = TRUE) |>
   arrange(provider, model, variant)
 
-# Posit AI publishes the lab rates for its models along with the markup the
-# service applies. Models without `positAiPass` aren't served by the gateway.
+# Posit AI publishes the model provider rates for its models along with the
+# markup the service applies. Models without `positAiPass` aren't served by
+# the gateway.
 posit_rates <- tibble::tibble(data = posit_info$models) |>
   unnest_wider(data) |>
   filter(!vapply(positAiPass, is.null, logical(1))) |>
