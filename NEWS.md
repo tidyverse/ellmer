@@ -5,6 +5,7 @@
 * `chat_openai()` and `models_openai()` now default `base_url` to the `OPENAI_BASE_URL` environment variable when it's set, matching the official SDKs (@marcosnav, #713).
 * `chat_openrouter()` no longer errors when `chat_structured()` is used with a `required = FALSE` type and an OpenAI model (@thisisnic, #1222).
 * `chat_openrouter()` no longer errors with free models (@thisisnic, #1236).
+* `chat_posit()` now has prices for all models currently offered by Posit AI, including the default `claude-sonnet-5-5`, and `models_posit()` now includes them (@thisisnic, #1226).
 * `models_aws_bedrock()` with `api = "messages"` or `api = "responses"` now lists models from `base_url` and `AWS_ENDPOINT_URL_BEDROCK_MANTLE`, the same as chat requests (@karawoo, #1205).
 
 # ellmer 0.5.2
