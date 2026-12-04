@@ -176,6 +176,10 @@ method(file_delete, ProviderPositAnthropic) <- function(provider, id, ...) {
   no_file_support(provider)
 }
 
+method(has_batch_support, ProviderPositAnthropic) <- function(provider) {
+  FALSE
+}
+
 method(models_list, ProviderPositAnthropic) <- function(provider) {
   models_posit(
     base_url = posit_gateway_url(provider@base_url),
