@@ -1,6 +1,7 @@
 # ellmer (development version)
 
 * New `Chat$get_max_context_length()` returns the maximum context length of the current model, in tokens, so you can compare it with `$get_tokens()`. Where the provider reports it, `models_*()` functions also include it in a new `max_context_length` column, which replaces the `context_length` column of `models_openrouter()` (@nbenn, #1083).
+* `chat_aws_bedrock()` now streams thinking with the Converse API (@thisisnic, #1088).
 * `chat_deepseek()` now supports `params(reasoning_effort = ...)` and sends previous thinking back to the model (@songyue-chen, #1229).
 * `chat_openrouter()` no longer errors when `chat_structured()` is used with a `required = FALSE` type and an OpenAI model (@thisisnic, #1222).
 * `chat_openrouter()` no longer errors with free models (@thisisnic, #1236).

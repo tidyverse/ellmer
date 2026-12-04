@@ -539,14 +539,21 @@ method(stream_content, ProviderAWSBedrock) <- function(
   event,
   completion = NULL
 ) {
-  if (event$event_type == "contentBlockDelta") {
-    text <- event$delta$text
-    if (is.null(text)) {
-      return(list())
-    }
-    return(list(ContentText(text)))
+  if (event$event_type != "contentBlockDelta") {
+    return(list())
   }
-  list()
+
+  # Signature-only reasoning deltas have no text, so emit nothing for them
+  thinking <- event$delta$reasoningContent$text
+  if (!is.null(thinking)) {
+    return(list(ContentThinking(thinking)))
+  }
+
+  text <- event$delta$text
+  if (is.null(text)) {
+    return(list())
+  }
+  list(ContentText(text))
 }
 
 method(structured_output_tool, ProviderAWSBedrock) <- function(
