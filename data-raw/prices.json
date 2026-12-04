@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "min_ellmer_version": "0.5.0",
-  "updated_at": "2026-11-30T17:59:01Z",
+  "updated_at": "2026-12-04T11:59:07Z",
   "data": [
     {
       "provider": "AWS/Bedrock",
@@ -14410,6 +14410,14 @@
     },
     {
       "provider": "AWS/Bedrock",
+      "model": "global.amazon.ergo-1.0",
+      "variant": "",
+      "input": 1,
+      "output": 3,
+      "cached_input": 0.03
+    },
+    {
+      "provider": "AWS/Bedrock",
       "model": "global.amazon.nova-2-lite-v1:0",
       "variant": "",
       "input": 0.3,
@@ -14735,17 +14743,17 @@
       "provider": "AWS/Bedrock",
       "model": "global.openai.gpt-5.6-sol",
       "variant": "",
-      "input": 4,
-      "output": 20,
-      "cached_input": 0.4
+      "input": 5,
+      "output": 30,
+      "cached_input": 0.5
     },
     {
       "provider": "AWS/Bedrock",
       "model": "global.openai.gpt-5.6-sol",
       "variant": "above_272k_tokens",
-      "input": 8,
-      "output": 30,
-      "cached_input": 0.8
+      "input": 10,
+      "output": 45,
+      "cached_input": 1
     },
     {
       "provider": "AWS/Bedrock",
@@ -14794,6 +14802,22 @@
       "input": 60,
       "output": 300,
       "cached_input": 6
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "global.openai.gpt-6-cyber",
+      "variant": "",
+      "input": 20,
+      "output": 100,
+      "cached_input": 2
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "global.openai.gpt-6-cyber",
+      "variant": "above_272k_tokens",
+      "input": 40,
+      "output": 150,
+      "cached_input": 4
     },
     {
       "provider": "AWS/Bedrock",
@@ -14938,6 +14962,38 @@
       "input": 8,
       "output": 30,
       "cached_input": 0.8
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "global.openai.gpt-daybreak-blue-6-luna",
+      "variant": "",
+      "input": 0.1,
+      "output": 0.5,
+      "cached_input": 0.01
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "global.openai.gpt-daybreak-blue-6-luna",
+      "variant": "above_272k_tokens",
+      "input": 0.2,
+      "output": 0.75,
+      "cached_input": 0.02
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "global.openai.gpt-daybreak-blue-6-sol",
+      "variant": "",
+      "input": 2,
+      "output": 10,
+      "cached_input": 0.2
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "global.openai.gpt-daybreak-blue-6-sol",
+      "variant": "above_272k_tokens",
+      "input": 4,
+      "output": 15,
+      "cached_input": 0.4
     },
     {
       "provider": "AWS/Bedrock",
@@ -16309,17 +16365,17 @@
       "provider": "AWS/Bedrock",
       "model": "openai.gpt-5.6-sol",
       "variant": "",
-      "input": 4.4,
-      "output": 22,
-      "cached_input": 0.44
+      "input": 5.5,
+      "output": 33,
+      "cached_input": 0.55
     },
     {
       "provider": "AWS/Bedrock",
       "model": "openai.gpt-5.6-sol",
       "variant": "above_272k_tokens",
-      "input": 8.8,
-      "output": 33,
-      "cached_input": 0.88
+      "input": 11,
+      "output": 49.5,
+      "cached_input": 1.1
     },
     {
       "provider": "AWS/Bedrock",
@@ -16368,6 +16424,22 @@
       "input": 66,
       "output": 330,
       "cached_input": 6.6
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "openai.gpt-6-cyber",
+      "variant": "",
+      "input": 22,
+      "output": 110,
+      "cached_input": 2.2
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "openai.gpt-6-cyber",
+      "variant": "above_272k_tokens",
+      "input": 44,
+      "output": 165,
+      "cached_input": 4.4
     },
     {
       "provider": "AWS/Bedrock",
@@ -16512,6 +16584,38 @@
       "input": 8.8,
       "output": 33,
       "cached_input": 0.88
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "openai.gpt-daybreak-blue-6-luna",
+      "variant": "",
+      "input": 0.11,
+      "output": 0.55,
+      "cached_input": 0.011
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "openai.gpt-daybreak-blue-6-luna",
+      "variant": "above_272k_tokens",
+      "input": 0.22,
+      "output": 0.825,
+      "cached_input": 0.022
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "openai.gpt-daybreak-blue-6-sol",
+      "variant": "",
+      "input": 2.2,
+      "output": 11,
+      "cached_input": 0.22
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "openai.gpt-daybreak-blue-6-sol",
+      "variant": "above_272k_tokens",
+      "input": 4.4,
+      "output": 16.5,
+      "cached_input": 0.44
     },
     {
       "provider": "AWS/Bedrock",
@@ -16902,7 +17006,7 @@
       "provider": "AWS/Bedrock",
       "model": "qwen.qwen3-next-80b-a3b",
       "variant": "",
-      "input": 0.15,
+      "input": 0.14,
       "output": 1.2
     },
     {
@@ -18552,9 +18656,9 @@
       "provider": "AWS/Bedrock",
       "model": "us-gov-east-1/openai.gpt-5.4",
       "variant": "",
-      "input": 3.3,
-      "output": 19.8,
-      "cached_input": 0.33
+      "input": 3.375,
+      "output": 20.25,
+      "cached_input": 0.3375
     },
     {
       "provider": "AWS/Bedrock",
@@ -18568,33 +18672,33 @@
       "provider": "AWS/Bedrock",
       "model": "us-gov-east-1/openai.gpt-5.6-luna",
       "variant": "",
-      "input": 0.264,
-      "output": 1.584,
-      "cached_input": 0.0264
+      "input": 0.27,
+      "output": 1.62,
+      "cached_input": 0.027
     },
     {
       "provider": "AWS/Bedrock",
       "model": "us-gov-east-1/openai.gpt-5.6-luna",
       "variant": "above_272k_tokens",
-      "input": 0.528,
-      "output": 2.376,
-      "cached_input": 0.0528
+      "input": 0.54,
+      "output": 2.43,
+      "cached_input": 0.054
     },
     {
       "provider": "AWS/Bedrock",
       "model": "us-gov-east-1/openai.gpt-5.6-terra",
       "variant": "",
-      "input": 2.64,
-      "output": 15.84,
-      "cached_input": 0.264
+      "input": 2.7,
+      "output": 16.2,
+      "cached_input": 0.27
     },
     {
       "provider": "AWS/Bedrock",
       "model": "us-gov-east-1/openai.gpt-5.6-terra",
       "variant": "above_272k_tokens",
-      "input": 5.28,
-      "output": 23.76,
-      "cached_input": 0.528
+      "input": 5.4,
+      "output": 24.3,
+      "cached_input": 0.54
     },
     {
       "provider": "AWS/Bedrock",
@@ -19217,25 +19321,25 @@
       "provider": "AWS/Bedrock",
       "model": "us-gov-west-1/openai.gpt-5.4",
       "variant": "",
-      "input": 3.3,
-      "output": 19.8,
-      "cached_input": 0.33
+      "input": 3.375,
+      "output": 20.25,
+      "cached_input": 0.3375
     },
     {
       "provider": "AWS/Bedrock",
       "model": "us-gov-west-1/openai.gpt-5.6-luna",
       "variant": "",
-      "input": 0.264,
-      "output": 1.584,
-      "cached_input": 0.0264
+      "input": 0.27,
+      "output": 1.62,
+      "cached_input": 0.027
     },
     {
       "provider": "AWS/Bedrock",
       "model": "us-gov-west-1/openai.gpt-5.6-luna",
       "variant": "above_272k_tokens",
-      "input": 0.528,
-      "output": 2.376,
-      "cached_input": 0.0528
+      "input": 0.54,
+      "output": 2.43,
+      "cached_input": 0.054
     },
     {
       "provider": "AWS/Bedrock",
@@ -19273,17 +19377,17 @@
       "provider": "AWS/Bedrock",
       "model": "us-gov-west-1/openai.gpt-5.6-terra",
       "variant": "",
-      "input": 2.64,
-      "output": 15.84,
-      "cached_input": 0.264
+      "input": 2.7,
+      "output": 16.2,
+      "cached_input": 0.27
     },
     {
       "provider": "AWS/Bedrock",
       "model": "us-gov-west-1/openai.gpt-5.6-terra",
       "variant": "above_272k_tokens",
-      "input": 5.28,
-      "output": 23.76,
-      "cached_input": 0.528
+      "input": 5.4,
+      "output": 24.3,
+      "cached_input": 0.54
     },
     {
       "provider": "AWS/Bedrock",
@@ -19651,9 +19755,9 @@
       "provider": "AWS/Bedrock",
       "model": "us-gov.openai.gpt-5.4",
       "variant": "",
-      "input": 3.3,
-      "output": 19.8,
-      "cached_input": 0.33
+      "input": 3.375,
+      "output": 20.25,
+      "cached_input": 0.3375
     },
     {
       "provider": "AWS/Bedrock",
@@ -19667,33 +19771,33 @@
       "provider": "AWS/Bedrock",
       "model": "us-gov.openai.gpt-5.6-luna",
       "variant": "",
-      "input": 0.264,
-      "output": 1.584,
-      "cached_input": 0.0264
+      "input": 0.27,
+      "output": 1.62,
+      "cached_input": 0.027
     },
     {
       "provider": "AWS/Bedrock",
       "model": "us-gov.openai.gpt-5.6-luna",
       "variant": "above_272k_tokens",
-      "input": 0.528,
-      "output": 2.376,
-      "cached_input": 0.0528
+      "input": 0.54,
+      "output": 2.43,
+      "cached_input": 0.054
     },
     {
       "provider": "AWS/Bedrock",
       "model": "us-gov.openai.gpt-5.6-terra",
       "variant": "",
-      "input": 2.64,
-      "output": 15.84,
-      "cached_input": 0.264
+      "input": 2.7,
+      "output": 16.2,
+      "cached_input": 0.27
     },
     {
       "provider": "AWS/Bedrock",
       "model": "us-gov.openai.gpt-5.6-terra",
       "variant": "above_272k_tokens",
-      "input": 5.28,
-      "output": 23.76,
-      "cached_input": 0.528
+      "input": 5.4,
+      "output": 24.3,
+      "cached_input": 0.54
     },
     {
       "provider": "AWS/Bedrock",
@@ -19985,6 +20089,14 @@
       "variant": "priority",
       "input": 1.75,
       "output": 5.6
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.amazon.ergo-1.0",
+      "variant": "",
+      "input": 1.1,
+      "output": 3.3,
+      "cached_input": 0.033
     },
     {
       "provider": "AWS/Bedrock",
@@ -20623,17 +20735,17 @@
       "provider": "AWS/Bedrock",
       "model": "us.openai.gpt-5.6-sol",
       "variant": "",
-      "input": 4.4,
-      "output": 22,
-      "cached_input": 0.44
+      "input": 5.5,
+      "output": 33,
+      "cached_input": 0.55
     },
     {
       "provider": "AWS/Bedrock",
       "model": "us.openai.gpt-5.6-sol",
       "variant": "above_272k_tokens",
-      "input": 8.8,
-      "output": 33,
-      "cached_input": 0.88
+      "input": 11,
+      "output": 49.5,
+      "cached_input": 1.1
     },
     {
       "provider": "AWS/Bedrock",
@@ -20682,6 +20794,22 @@
       "input": 66,
       "output": 330,
       "cached_input": 6.6
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.openai.gpt-6-cyber",
+      "variant": "",
+      "input": 22,
+      "output": 110,
+      "cached_input": 2.2
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.openai.gpt-6-cyber",
+      "variant": "above_272k_tokens",
+      "input": 44,
+      "output": 165,
+      "cached_input": 4.4
     },
     {
       "provider": "AWS/Bedrock",
@@ -20826,6 +20954,38 @@
       "input": 8.8,
       "output": 33,
       "cached_input": 0.88
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.openai.gpt-daybreak-blue-6-luna",
+      "variant": "",
+      "input": 0.11,
+      "output": 0.55,
+      "cached_input": 0.011
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.openai.gpt-daybreak-blue-6-luna",
+      "variant": "above_272k_tokens",
+      "input": 0.22,
+      "output": 0.825,
+      "cached_input": 0.022
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.openai.gpt-daybreak-blue-6-sol",
+      "variant": "",
+      "input": 2.2,
+      "output": 11,
+      "cached_input": 0.22
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.openai.gpt-daybreak-blue-6-sol",
+      "variant": "above_272k_tokens",
+      "input": 4.4,
+      "output": 16.5,
+      "cached_input": 0.44
     },
     {
       "provider": "AWS/Bedrock",
@@ -27460,6 +27620,14 @@
       "provider": "Google/Gemini",
       "model": "gemini-4-argon",
       "variant": "",
+      "input": 4,
+      "output": 20,
+      "cached_input": 0.2
+    },
+    {
+      "provider": "Google/Gemini",
+      "model": "gemini-4-argon",
+      "variant": "batches",
       "input": 2,
       "output": 10,
       "cached_input": 0.1
@@ -27467,31 +27635,31 @@
     {
       "provider": "Google/Gemini",
       "model": "gemini-4-argon",
-      "variant": "batches",
-      "input": 1,
-      "output": 5,
-      "cached_input": 0.05
-    },
-    {
-      "provider": "Google/Gemini",
-      "model": "gemini-4-argon",
       "variant": "flex",
-      "input": 1,
-      "output": 5,
-      "cached_input": 0.05
+      "input": 2,
+      "output": 10,
+      "cached_input": 0.1
     },
     {
       "provider": "Google/Gemini",
       "model": "gemini-4-argon",
       "variant": "priority",
-      "input": 3.6,
-      "output": 18,
-      "cached_input": 0.18
+      "input": 7.2,
+      "output": 36,
+      "cached_input": 0.36
     },
     {
       "provider": "Google/Gemini",
       "model": "gemini-4-carbon",
       "variant": "",
+      "input": 4,
+      "output": 20,
+      "cached_input": 0.2
+    },
+    {
+      "provider": "Google/Gemini",
+      "model": "gemini-4-carbon",
+      "variant": "batches",
       "input": 2,
       "output": 10,
       "cached_input": 0.1
@@ -27499,26 +27667,18 @@
     {
       "provider": "Google/Gemini",
       "model": "gemini-4-carbon",
-      "variant": "batches",
-      "input": 1,
-      "output": 5,
-      "cached_input": 0.05
-    },
-    {
-      "provider": "Google/Gemini",
-      "model": "gemini-4-carbon",
       "variant": "flex",
-      "input": 1,
-      "output": 5,
-      "cached_input": 0.05
+      "input": 2,
+      "output": 10,
+      "cached_input": 0.1
     },
     {
       "provider": "Google/Gemini",
       "model": "gemini-4-carbon",
       "variant": "priority",
-      "input": 3.6,
-      "output": 18,
-      "cached_input": 0.18
+      "input": 7.2,
+      "output": 36,
+      "cached_input": 0.36
     },
     {
       "provider": "Google/Gemini",
@@ -27551,6 +27711,13 @@
       "input": 2.7,
       "output": 13.5,
       "cached_input": 0.135
+    },
+    {
+      "provider": "Google/Gemini",
+      "model": "gemini-4-live",
+      "variant": "",
+      "input": 0.75,
+      "output": 4.5
     },
     {
       "provider": "Google/Gemini",
@@ -28913,9 +29080,9 @@
       "provider": "Groq",
       "model": "openai/gpt-oss-120b",
       "variant": "",
-      "input": 0.15,
-      "output": 0.6,
-      "cached_input": 0.075
+      "input": 0.33,
+      "output": 0.71,
+      "cached_input": 0.165
     },
     {
       "provider": "Groq",
@@ -29013,6 +29180,14 @@
     {
       "provider": "Mistral",
       "model": "glm-5-2",
+      "variant": "",
+      "input": 1.4,
+      "output": 4.4,
+      "cached_input": 0.14
+    },
+    {
+      "provider": "Mistral",
+      "model": "glm-5-latest",
       "variant": "",
       "input": 1.4,
       "output": 4.4,
@@ -29309,7 +29484,7 @@
       "model": "voxtral-small-2507",
       "variant": "",
       "input": 0.1,
-      "output": 0.4,
+      "output": 0.3,
       "cached_input": 0.01
     },
     {
@@ -29317,7 +29492,7 @@
       "model": "voxtral-small-latest",
       "variant": "",
       "input": 0.1,
-      "output": 0.4,
+      "output": 0.3,
       "cached_input": 0.01
     },
     {
@@ -29351,6 +29526,14 @@
       "input": 0.15,
       "output": 0.5,
       "cached_input": 0.03
+    },
+    {
+      "provider": "Mistral",
+      "model": "zai-glm-5-4",
+      "variant": "",
+      "input": 1.4,
+      "output": 4.4,
+      "cached_input": 0.14
     },
     {
       "provider": "Mistral",
@@ -29402,17 +29585,17 @@
       "provider": "OpenAI",
       "model": "daybreak-blue-latest",
       "variant": "",
-      "input": 4,
-      "output": 20,
-      "cached_input": 0.4
+      "input": 5,
+      "output": 30,
+      "cached_input": 0.5
     },
     {
       "provider": "OpenAI",
       "model": "daybreak-blue-latest",
       "variant": "above_272k_tokens",
-      "input": 8,
-      "output": 30,
-      "cached_input": 0.8
+      "input": 10,
+      "output": 45,
+      "cached_input": 1
     },
     {
       "provider": "OpenAI",
@@ -31060,65 +31243,65 @@
       "provider": "OpenAI",
       "model": "gpt-5.6",
       "variant": "",
-      "input": 4,
-      "output": 20,
-      "cached_input": 0.4
+      "input": 5,
+      "output": 30,
+      "cached_input": 0.5
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6",
       "variant": "above_272k_tokens",
-      "input": 8,
-      "output": 30,
-      "cached_input": 0.8
+      "input": 10,
+      "output": 45,
+      "cached_input": 1
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6",
       "variant": "above_272k_tokens_batches",
-      "input": 4,
-      "output": 15,
-      "cached_input": 0.4
+      "input": 5,
+      "output": 22.5,
+      "cached_input": 0.5
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6",
       "variant": "above_272k_tokens_flex",
-      "input": 4,
-      "output": 15,
-      "cached_input": 0.4
+      "input": 5,
+      "output": 22.5,
+      "cached_input": 0.5
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6",
       "variant": "above_272k_tokens_priority",
-      "input": 16,
-      "output": 60,
-      "cached_input": 1.6
+      "input": 20,
+      "output": 90,
+      "cached_input": 2
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6",
       "variant": "batches",
-      "input": 2,
-      "output": 10,
-      "cached_input": 0.2
+      "input": 2.5,
+      "output": 15,
+      "cached_input": 0.25
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6",
       "variant": "flex",
-      "input": 2,
-      "output": 10,
-      "cached_input": 0.2
+      "input": 2.5,
+      "output": 15,
+      "cached_input": 0.25
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6",
       "variant": "priority",
-      "input": 8,
-      "output": 40,
-      "cached_input": 0.8
+      "input": 10,
+      "output": 60,
+      "cached_input": 1
     },
     {
       "provider": "OpenAI",
@@ -31204,65 +31387,65 @@
       "provider": "OpenAI",
       "model": "gpt-5.6-sol",
       "variant": "",
-      "input": 4,
-      "output": 20,
-      "cached_input": 0.4
+      "input": 5,
+      "output": 30,
+      "cached_input": 0.5
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6-sol",
       "variant": "above_272k_tokens",
-      "input": 8,
-      "output": 30,
-      "cached_input": 0.8
+      "input": 10,
+      "output": 45,
+      "cached_input": 1
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6-sol",
       "variant": "above_272k_tokens_batches",
-      "input": 4,
-      "output": 15,
-      "cached_input": 0.4
+      "input": 5,
+      "output": 22.5,
+      "cached_input": 0.5
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6-sol",
       "variant": "above_272k_tokens_flex",
-      "input": 4,
-      "output": 15,
-      "cached_input": 0.4
+      "input": 5,
+      "output": 22.5,
+      "cached_input": 0.5
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6-sol",
       "variant": "above_272k_tokens_priority",
-      "input": 16,
-      "output": 60,
-      "cached_input": 1.6
+      "input": 20,
+      "output": 90,
+      "cached_input": 2
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6-sol",
       "variant": "batches",
-      "input": 2,
-      "output": 10,
-      "cached_input": 0.2
+      "input": 2.5,
+      "output": 15,
+      "cached_input": 0.25
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6-sol",
       "variant": "flex",
-      "input": 2,
-      "output": 10,
-      "cached_input": 0.2
+      "input": 2.5,
+      "output": 15,
+      "cached_input": 0.25
     },
     {
       "provider": "OpenAI",
       "model": "gpt-5.6-sol",
       "variant": "priority",
-      "input": 8,
-      "output": 40,
-      "cached_input": 0.8
+      "input": 10,
+      "output": 60,
+      "cached_input": 1
     },
     {
       "provider": "OpenAI",
@@ -32062,17 +32245,17 @@
       "provider": "OpenAI",
       "model": "gpt-daybreak-blue-latest",
       "variant": "",
-      "input": 4,
-      "output": 20,
-      "cached_input": 0.4
+      "input": 5,
+      "output": 30,
+      "cached_input": 0.5
     },
     {
       "provider": "OpenAI",
       "model": "gpt-daybreak-blue-latest",
       "variant": "above_272k_tokens",
-      "input": 8,
-      "output": 30,
-      "cached_input": 0.8
+      "input": 10,
+      "output": 45,
+      "cached_input": 1
     },
     {
       "provider": "OpenAI",
@@ -32644,103 +32827,39 @@
     },
     {
       "provider": "Posit",
-      "model": "claude-fable-5",
+      "model": "claude-haiku-5-5",
       "variant": "",
-      "input": 11,
-      "output": 55,
-      "cached_input": 1.1
+      "input": 0.11,
+      "output": 0.55,
+      "cached_input": 0.011
     },
     {
       "provider": "Posit",
-      "model": "claude-fable-5",
-      "variant": "batches",
-      "input": 5.5,
-      "output": 27.5,
-      "cached_input": 0.55
+      "model": "claude-opus-5-5",
+      "variant": "",
+      "input": 4.4,
+      "output": 22,
+      "cached_input": 0.22
     },
     {
       "provider": "Posit",
-      "model": "claude-haiku-4-5",
+      "model": "claude-sonnet-5-5",
       "variant": "",
-      "input": 1.1,
-      "output": 5.5,
+      "input": 2.2,
+      "output": 11,
       "cached_input": 0.11
     },
     {
       "provider": "Posit",
-      "model": "claude-haiku-4-5",
-      "variant": "batches",
-      "input": 0.55,
-      "output": 2.75,
-      "cached_input": 0.055
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-5",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "variant": "",
-      "input": 5.5,
-      "output": 27.5,
-      "cached_input": 0.55
+      "input": 0.33,
+      "output": 1.32,
+      "cached_input": 0.0077
     },
     {
       "provider": "Posit",
-      "model": "claude-opus-4-5",
-      "variant": "batches",
-      "input": 2.75,
-      "output": 13.75,
-      "cached_input": 0.275
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-6",
-      "variant": "",
-      "input": 5.5,
-      "output": 27.5,
-      "cached_input": 0.55
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-6",
-      "variant": "batches",
-      "input": 2.75,
-      "output": 13.75,
-      "cached_input": 0.275
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-7",
-      "variant": "",
-      "input": 5.5,
-      "output": 27.5,
-      "cached_input": 0.55
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-7",
-      "variant": "batches",
-      "input": 2.75,
-      "output": 13.75,
-      "cached_input": 0.275
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-8",
-      "variant": "",
-      "input": 5.5,
-      "output": 27.5,
-      "cached_input": 0.55
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-8",
-      "variant": "batches",
-      "input": 2.75,
-      "output": 13.75,
-      "cached_input": 0.275
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-sonnet-4-5",
+      "model": "moonshotai/Kimi-K3",
       "variant": "",
       "input": 3.3,
       "output": 16.5,
@@ -32748,35 +32867,27 @@
     },
     {
       "provider": "Posit",
-      "model": "claude-sonnet-4-5",
-      "variant": "batches",
-      "input": 1.65,
-      "output": 8.25,
-      "cached_input": 0.165
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-sonnet-4-6",
+      "model": "moonshotai/Kimi-K3.1-Pro",
       "variant": "",
-      "input": 3.3,
-      "output": 16.5,
-      "cached_input": 0.33
+      "input": 2.2,
+      "output": 11,
+      "cached_input": 0.22
     },
     {
       "provider": "Posit",
-      "model": "claude-sonnet-4-6",
-      "variant": "batches",
-      "input": 1.65,
-      "output": 8.25,
-      "cached_input": 0.165
-    },
-    {
-      "provider": "Posit",
-      "model": "google/gemma-4-26B-A4B-it",
+      "model": "zai-org/GLM-5.3",
       "variant": "",
-      "input": 0.3,
-      "output": 1.5,
-      "cached_input": 0.03
+      "input": 1.54,
+      "output": 4.84,
+      "cached_input": 0.154
+    },
+    {
+      "provider": "Posit",
+      "model": "zai-org/GLM-5.3-Flash",
+      "variant": "",
+      "input": 0.165,
+      "output": 0.55,
+      "cached_input": 0.033
     }
   ]
 }
