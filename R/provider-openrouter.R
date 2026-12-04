@@ -12,6 +12,18 @@ NULL
 #' <https://openrouter.ai/models> for details. Use [models_openrouter()]
 #' to list the available models along with their advertised token prices.
 #'
+#' ## Authentication
+#'
+#' If the `OPENROUTER_API_KEY` environment variable is set, `chat_openrouter()`
+#' uses it. Otherwise, the first time you use it in an interactive session,
+#' your browser will open so you can log in to OpenRouter and authorize ellmer.
+#' In a hosted session, such as Posit Workbench, OpenRouter can't send you
+#' back to R, so you'll be asked to paste in the code it shows you instead.
+#' The resulting key is cached on disk (see [httr2::oauth_cache_path()]), so
+#' you should only need to do this once per machine. You can see and revoke the
+#' key at <https://openrouter.ai/keys>; if you revoke it, you'll be asked to
+#' log in again the next time you use `chat_openrouter()`.
+#'
 #' @section Cost reporting:
 #' OpenRouter's reported request cost is used when available, including zero.
 #' If no valid charge is reported, ellmer estimates from advertised token
@@ -31,7 +43,10 @@ NULL
 #' @export
 #' @family chatbots
 #' @param api_key `r lifecycle::badge("deprecated")` Use `credentials` instead.
-#' @param credentials `r api_key_param("OPENROUTER_API_KEY")`
+#' @param credentials A zero-argument function that returns the credentials
+#'   to use in place of `OPENROUTER_API_KEY` or the default browser login,
+#'   either as a string, a named list of headers, or a function that modifies
+#'   the request. You should not usually need to set this.
 #' @param model `r param_model("gpt-6.1-terra")`
 #' @param params Common model parameters, usually created by [params()].
 #' @inheritParams chat_openai
@@ -65,7 +80,7 @@ chat_openrouter <- function(
 
   credentials <- as_credentials(
     "chat_openrouter",
-    function() openrouter_key(),
+    default_openrouter_credentials(),
     credentials = credentials,
     api_key = api_key
   )
@@ -161,8 +176,164 @@ method(chat_params, ProviderOpenRouter) <- function(provider, params) {
   )
 }
 
-openrouter_key <- function() {
-  key_get("OPENROUTER_API_KEY")
+# Authentication ---------------------------------------------------------------
+
+# Uses OPENROUTER_API_KEY if set, then a key cached on disk by an earlier
+# login, then a browser login. The cached key never expires, so it's checked
+# with OpenRouter once per chat object: a revoked key triggers a new login,
+# and a valid one has its cache file touched so httr2 doesn't prune it after
+# 30 days.
+default_openrouter_credentials <- function(error_call = caller_env()) {
+  if (key_exists("OPENROUTER_API_KEY")) {
+    return(\() key_get("OPENROUTER_API_KEY"))
+  }
+
+  # A cached key also works in non-interactive sessions on the same machine.
+  client <- openrouter_oauth_client()
+  if (is_interactive() || openrouter_oauth_has_cache(client)) {
+    checked <- FALSE
+    return(function() {
+      if (!checked && openrouter_oauth_has_cache(client)) {
+        cached <- oauth_token_cached(
+          client,
+          openrouter_oauth_flow,
+          cache_disk = TRUE
+        )
+        if (openrouter_key_is_valid(cached$access_token)) {
+          Sys.setFileTime(openrouter_oauth_cache_files(client), Sys.time())
+        } else {
+          openrouter_oauth_reset()
+          if (!is_interactive()) {
+            cli::cli_abort(
+              c(
+                "Your saved OpenRouter login is no longer valid.",
+                i = "Call {.fn chat_openrouter} in an interactive session to log in again."
+              ),
+              call = NULL
+            )
+          }
+          cli::cli_inform(
+            "Your saved OpenRouter login is no longer valid; logging in again."
+          )
+        }
+      }
+      checked <<- TRUE
+      token <- oauth_token_cached(
+        client,
+        openrouter_oauth_flow,
+        cache_disk = TRUE
+      )
+      token$access_token
+    })
+  }
+
+  if (is_testing()) {
+    testthat::skip("OPENROUTER_API_KEY env var is not configured")
+  }
+  cli::cli_abort(
+    c(
+      "No OpenRouter credentials are available.",
+      i = "Set {.envvar OPENROUTER_API_KEY}, or call {.fn chat_openrouter} in an interactive session to log in."
+    ),
+    call = error_call
+  )
+}
+
+openrouter_oauth_client <- function() {
+  oauth_client(
+    id = "ellmer",
+    token_url = "https://openrouter.ai/api/v1/auth/keys",
+    name = "ellmer-openrouter"
+  )
+}
+
+openrouter_oauth_cache_files <- function(client) {
+  dir(
+    file.path(oauth_cache_path(), client$name),
+    pattern = "-token\\.rds\\.enc$",
+    full.names = TRUE
+  )
+}
+
+openrouter_oauth_has_cache <- function(client) {
+  length(openrouter_oauth_cache_files(client)) > 0
+}
+
+openrouter_oauth_reset <- function() {
+  oauth_cache_clear(openrouter_oauth_client(), cache_disk = TRUE)
+}
+
+openrouter_key_is_valid <- function(key) {
+  req <- request("https://openrouter.ai/api/v1/auth/key")
+  req <- req_auth_bearer_token(req, key)
+  req <- ellmer_req_user_agent(req)
+  req <- req_error(req, is_error = \(resp) FALSE)
+  resp_status(req_perform(req)) != 401
+}
+
+# OpenRouter's login is PKCE-shaped but isn't standard OAuth 2.0: there's no
+# client registration or scopes, and the code is exchanged for a long-lived
+# API key rather than an access token. So we assemble the flow from httr2's
+# building blocks rather than using req_oauth_auth_code(), and wrap the key as
+# a token without an expiry so httr2 caches it but never tries to refresh it.
+# https://openrouter.ai/docs/guides/overview/auth/oauth
+openrouter_oauth_flow <- function(client, headless = is_hosted_session()) {
+  pkce <- oauth_flow_auth_code_pkce()
+
+  if (headless) {
+    # Without a callback_url OpenRouter shows the code on screen instead.
+    utils::browseURL(openrouter_auth_url(pkce))
+    code <- trimws(readline("Enter the code shown by OpenRouter: "))
+  } else {
+    check_installed("httpuv", "for browser-based authentication")
+    redirect_uri <- openrouter_redirect_uri()
+    # Any unguessable string will do for `state`; reuse the PKCE generator.
+    state <- oauth_flow_auth_code_pkce()$verifier
+    utils::browseURL(openrouter_auth_url(pkce, state, redirect_uri))
+    query <- oauth_flow_auth_code_listen(redirect_uri)
+    code <- oauth_flow_auth_code_parse(query, state)
+  }
+
+  openrouter_exchange_code(client, code, pkce$verifier)
+}
+
+# httr2's default redirect uri has no port; pick a free one like its own flow
+# does so the listener and the callback agree.
+openrouter_redirect_uri <- function() {
+  redirect_uri <- oauth_redirect_uri()
+  if (is.null(url_parse(redirect_uri)$port)) {
+    redirect_uri <- url_modify(redirect_uri, port = httpuv::randomPort())
+  }
+  redirect_uri
+}
+
+openrouter_auth_url <- function(pkce, state = NULL, callback_url = NULL) {
+  url_modify_query(
+    "https://openrouter.ai/auth",
+    callback_url = callback_url,
+    code_challenge = pkce$challenge,
+    code_challenge_method = pkce$method,
+    key_label = "ellmer",
+    state = state
+  )
+}
+
+openrouter_exchange_code <- function(client, code, verifier) {
+  req <- request(client$token_url)
+  req <- req_body_json(
+    req,
+    list(
+      code = code,
+      code_verifier = verifier,
+      code_challenge_method = "S256"
+    )
+  )
+  req <- ellmer_req_user_agent(req)
+  # OpenRouter's auth errors use the same {error: {message}} shape as its API.
+  req <- req_error(req, body = openai_error_body)
+  resp <- req_perform(req)
+
+  oauth_token(access_token = resp_body_json(resp)$key)
 }
 
 method(base_request, ProviderOpenRouter) <- function(provider) {
