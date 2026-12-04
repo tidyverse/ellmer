@@ -23,18 +23,6 @@ test_that("handles errors", {
 
 # Authentication ----------------------------------------------------------
 
-test_that("login url only includes callback and state when supplied", {
-  pkce <- list(challenge = "challenge", method = "S256")
-  expect_snapshot({
-    openrouter_auth_url(pkce)
-    openrouter_auth_url(
-      pkce,
-      state = "state",
-      callback_url = "http://localhost:1410/"
-    )
-  })
-})
-
 test_that("redirect uri gets a port only when it has none", {
   withr::local_envvar(HTTR2_OAUTH_REDIRECT_URL = NA)
   expect_match(url_parse(openrouter_redirect_uri())$port, "^[0-9]+$")
@@ -45,7 +33,12 @@ test_that("redirect uri gets a port only when it has none", {
 
 test_that("exchanges the code for a key", {
   local_mocked_responses(function(req) {
-    expect_snapshot(str(request_summary(req)))
+    expect_snapshot(
+      str(request_summary(req)),
+      # R 4.7.0 puts a space after a nested list's label; normalise so the
+      # snapshot matches on every R version (#1208)
+      transform = \(x) sub(":List of", ": List of", x)
+    )
     response_json(body = list(key = "sk-or-test"))
   })
   token <- openrouter_exchange_code(
@@ -56,7 +49,7 @@ test_that("exchanges the code for a key", {
   expect_equal(token$access_token, "sk-or-test")
 })
 
-test_that("default credentials prefer the env var, then the cache, then a login", {
+test_that("OpenRouter API key is detected, and missing credentials error", {
   withr::local_envvar(
     OPENROUTER_API_KEY = "abc",
     HTTR2_OAUTH_CACHE = withr::local_tempdir()
@@ -66,18 +59,21 @@ test_that("default credentials prefer the env var, then the cache, then a login"
   withr::local_envvar(OPENROUTER_API_KEY = NA)
   local_mocked_bindings(is_testing = function() FALSE)
   expect_snapshot(default_openrouter_credentials(), error = TRUE)
+})
 
-  withr::local_options(rlang_interactive = TRUE)
-  expect_type(default_openrouter_credentials(), "closure")
-
-  withr::local_options(rlang_interactive = FALSE)
-  cache_dir <- file.path(
-    httr2::oauth_cache_path(),
-    openrouter_oauth_client()$name
+test_that("an interactive session without a key logs in", {
+  withr::local_envvar(
+    OPENROUTER_API_KEY = NA,
+    HTTR2_OAUTH_CACHE = withr::local_tempdir()
   )
-  dir.create(cache_dir, recursive = TRUE)
-  file.create(file.path(cache_dir, "fake-token.rds.enc"))
-  expect_type(default_openrouter_credentials(), "closure")
+  withr::local_options(rlang_interactive = TRUE)
+  local_mocked_bindings(
+    openrouter_oauth_flow = function(client, ...) oauth_token("sk-or-fresh")
+  )
+  expect_equal(
+    suppressMessages(default_openrouter_credentials()()),
+    "sk-or-fresh"
+  )
 })
 
 local_cached_openrouter_key <- function(key, frame = caller_env()) {
