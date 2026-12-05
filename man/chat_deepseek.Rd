@@ -75,8 +75,7 @@ turn thinking off. \code{"medium"} is treated as \code{"high"}.
 
 \subsection{Known limitations}{
 \itemize{
-\item Structured data extraction is not supported.
-\item Images are not supported.
+\item PDFs are not supported.
 }
 }
 }
