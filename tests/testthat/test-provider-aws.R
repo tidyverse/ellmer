@@ -242,13 +242,13 @@ test_that("can use extended thinking", {
   vcr::local_cassette("aws-bedrock-thinking")
 
   chat <- chat_aws_bedrock_test(
-    params = params(temperature = 1),
     api_args = list(
       additionalModelRequestFields = list(
-        thinking = list(type = "enabled", budget_tokens = 4000)
+        thinking = list(type = "adaptive", display = "summarized"),
+        output_config = list(effort = "high")
       )
     ),
-    model = "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+    model = "us.anthropic.claude-sonnet-5-5"
   )
   resp <- chat$chat("Create a riddle for data scientists", echo = FALSE)
 
