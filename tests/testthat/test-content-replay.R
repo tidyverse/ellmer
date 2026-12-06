@@ -114,6 +114,13 @@ test_that("replay normalizes tool result values recorded by older versions", {
   expect_equal(replayed@value, to_json(value))
 })
 
+test_that("replay keeps tool result values that can't be converted", {
+  value <- list(ContentText("a"), "b")
+  recorded <- contents_record(ContentToolResult(value = value))
+
+  expect_equal(contents_replay(recorded)@value, value)
+})
+
 test_that("can re-match tools if present", {
   turn <- UserTurn(list(ContentToolRequest("123", "mytool")))
   recorded <- contents_record(turn)
