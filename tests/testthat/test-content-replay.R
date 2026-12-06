@@ -106,6 +106,14 @@ test_that("can round trip of ContentToolRequest/ContentToolResult", {
   test_record_replay(result)
 })
 
+test_that("replay normalizes tool result values recorded by older versions", {
+  value <- data.frame(id = "a")
+  recorded <- contents_record(ContentToolResult(value = value))
+
+  expect_no_warning(replayed <- contents_replay(recorded))
+  expect_equal(replayed@value, to_json(value))
+})
+
 test_that("can re-match tools if present", {
   turn <- UserTurn(list(ContentToolRequest("123", "mytool")))
   recorded <- contents_record(turn)

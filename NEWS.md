@@ -4,6 +4,7 @@
 * `chat_deepseek()` now supports `params(reasoning_effort = ...)` and sends previous thinking back to the model (@songyue-chen, #1229).
 * `chat_openrouter()` no longer errors when `chat_structured()` is used with a `required = FALSE` type and an OpenAI model (@thisisnic, #1222).
 * `chat_openrouter()` no longer errors with free models (@thisisnic, #1236).
+* `ContentToolResult()` values returned by a tool are now converted to a string in the same way as other tool results, and `contents_replay()` converts the values of previously recorded results (@thisisnic, #1136).
 * `models_aws_bedrock()` with `api = "messages"` or `api = "responses"` now lists models from `base_url` and `AWS_ENDPOINT_URL_BEDROCK_MANTLE`, the same as chat requests (@karawoo, #1205).
 
 # ellmer 0.5.2

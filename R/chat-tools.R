@@ -152,7 +152,11 @@ new_tool_result <- function(request, result = NULL, error = NULL) {
   if (!is.null(error)) {
     ContentToolResult(error = error, request = request)
   } else if (is_tool_result(result)) {
-    set_props(result, request = request)
+    set_props(
+      result,
+      value = normalize_tool_result(result@value),
+      request = request
+    )
   } else {
     ContentToolResult(value = normalize_tool_result(result), request = request)
   }
@@ -162,7 +166,7 @@ is_content_list <- function(x) {
   is.list(x) && all(map_lgl(x, \(el) S7_inherits(el, Content)))
 }
 
-normalize_tool_result <- function(result) {
+normalize_tool_result <- function(result, warn = TRUE) {
   # NULL check must come before is.atomic(): is.atomic(NULL) is TRUE on R < 4.4
   if (is.null(result) || inherits(result, "json")) {
     return(result)
@@ -182,15 +186,17 @@ normalize_tool_result <- function(result) {
     return(result)
   }
 
-  lifecycle::deprecate_warn(
-    "0.5.0",
-    I("Automatic conversion of tool results to JSON"),
-    details = c(
-      paste0("The tool returned ", obj_type_friendly(result), ". "),
-      "Tool functions should return a string, a json object, a Content object, or a list of Content objects. ",
-      "Use `jsonlite::toJSON()` to convert complex objects to JSON before returning."
+  if (warn) {
+    lifecycle::deprecate_warn(
+      "0.5.0",
+      I("Automatic conversion of tool results to JSON"),
+      details = c(
+        paste0("The tool returned ", obj_type_friendly(result), ". "),
+        "Tool functions should return a string, a json object, a Content object, or a list of Content objects. ",
+        "Use `jsonlite::toJSON()` to convert complex objects to JSON before returning."
+      )
     )
-  )
+  }
   to_json(result)
 }
 

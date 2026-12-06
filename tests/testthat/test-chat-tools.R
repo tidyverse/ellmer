@@ -578,7 +578,7 @@ test_that("invoke_tool returns a ContentToolResult", {
   expect_s3_class(res, "ellmer::ContentToolResult")
   expect_equal(res@error, NULL)
   expect_false(tool_errored(res))
-  expect_equal(res@value, 1)
+  expect_equal(res@value, to_json(1))
   expect_equal(res@extra, list(a = 1))
   expect_s3_class(res@request, "ellmer::ContentToolRequest")
   expect_equal(res@request@id, "x")
@@ -659,7 +659,7 @@ test_that("invoke_tool_async returns a ContentToolResult", {
   expect_s3_class(res, "ellmer::ContentToolResult")
   expect_equal(res@error, NULL)
   expect_false(tool_errored(res))
-  expect_equal(res@value, 1)
+  expect_equal(res@value, to_json(1))
   expect_equal(res@extra, list(a = 1))
   expect_s3_class(res@request, "ellmer::ContentToolRequest")
   expect_equal(res@request@id, "x")
@@ -975,6 +975,14 @@ test_that("normalize_tool_result handles different return types", {
 
   expect_snapshot(normalize_tool_result(data.frame(x = 1)))
   expect_snapshot(normalize_tool_result(list(a = 1, b = 2)))
+})
+
+test_that("new_tool_result() normalizes the value of a ContentToolResult", {
+  request <- ContentToolRequest("id", "tool", list())
+  result <- new_tool_result(request, ContentToolResult(value = c("a", "b")))
+
+  expect_equal(result@value, "a\nb")
+  expect_identical(result@request, request)
 })
 
 # Tool context ----------------------------------------------------------------

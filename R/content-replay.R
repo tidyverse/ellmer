@@ -81,6 +81,12 @@ contents_replay <- function(x, tools = list(), .envir = parent.frame()) {
   if (S7_inherits(out, Turn)) {
     out <- match_tools(out, tools)
   }
+  # Results recorded by older versions of ellmer may hold the value as the
+  # tool returned it. Nobody can fix the tool for a saved conversation, so
+  # don't warn.
+  if (is_tool_result(out)) {
+    out@value <- normalize_tool_result(out@value, warn = FALSE)
+  }
   out
 }
 
