@@ -386,6 +386,8 @@ tool_error_string <- function(x) {
 tool_string <- function(x) {
   if (tool_errored(x)) {
     paste0("Tool calling failed with error ", tool_error_string(x))
+  } else if (is.null(x@value)) {
+    "{}"
   } else {
     x@value
   }
