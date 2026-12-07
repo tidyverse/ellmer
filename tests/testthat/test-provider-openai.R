@@ -224,7 +224,9 @@ test_that("batch retrieve succeeds even if JSON is mangled", {
   model <- chat$get_model_object()
   out <- batch_retrieve(provider, list(output_file_id = "123"))
   expect_equal(out, list(list(status_code = 500)))
-  expect_equal(batch_result_turn(provider, model, out[[1]]), NULL)
+  turn <- batch_result_turn(provider, model, out[[1]])
+  expect_s3_class(turn, "ellmer_batch_error")
+  expect_equal(turn$status_code, 500)
 })
 
 test_that("can extract dummy response from malformed JSON", {

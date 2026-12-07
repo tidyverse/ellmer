@@ -1071,10 +1071,17 @@ method(batch_result_turn, ProviderAnthropic) <- function(
   result,
   has_type = FALSE
 ) {
-  if (result$type == "succeeded") {
+  if (!is.null(result) && identical(result$type, "succeeded")) {
     value_turn(provider, model, result$message, has_type = has_type)
   } else {
-    NULL
+    detail <- result$error$error$message %||% result$error$message
+    type <- result$type %||% "failed"
+    msg <- if (!is.null(detail) && nzchar(detail)) {
+      paste0("Batch request ", type, ": ", detail)
+    } else {
+      paste0("Batch request ", type, ".")
+    }
+    batch_result_error(msg, response = result)
   }
 }
 
