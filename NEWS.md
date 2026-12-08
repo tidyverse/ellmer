@@ -5,6 +5,7 @@
 * `chat_openai()` and `models_openai()` now default `base_url` to the `OPENAI_BASE_URL` environment variable when it's set, matching the official SDKs (@marcosnav, #713).
 * `chat_openrouter()` no longer errors when `chat_structured()` is used with a `required = FALSE` type and an OpenAI model (@thisisnic, #1222).
 * `chat_openrouter()` no longer errors with free models (@thisisnic, #1236).
+* Tools that return `NULL` or a `ContentToolResult()` with a non-string `value` no longer cause API errors, including when replayed with `contents_replay()`, because the value is now converted to a string (@thisisnic, #1136).
 * `models_aws_bedrock()` with `api = "messages"` or `api = "responses"` now lists models from `base_url` and `AWS_ENDPOINT_URL_BEDROCK_MANTLE`, the same as chat requests (@karawoo, #1205).
 
 # ellmer 0.5.2

@@ -81,6 +81,13 @@ contents_replay <- function(x, tools = list(), .envir = parent.frame()) {
   if (S7_inherits(out, Turn)) {
     out <- match_tools(out, tools)
   }
+  # Older versions recorded unconverted values. Don't warn or fail on replay.
+  if (is_tool_result(out)) {
+    out@value <- tryCatch(
+      normalize_tool_result(out@value, warn = FALSE),
+      error = \(cnd) out@value
+    )
+  }
   out
 }
 

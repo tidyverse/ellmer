@@ -119,3 +119,7 @@ test_that("ContentToolResult@error requires a string or an error condition", {
     ContentToolResult("id", error = c("one", "two"))
   })
 })
+
+test_that("tool_string() sends a NULL value as an empty JSON object", {
+  expect_equal(tool_string(ContentToolResult(value = NULL)), "{}")
+})
