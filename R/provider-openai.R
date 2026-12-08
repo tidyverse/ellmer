@@ -22,7 +22,9 @@ NULL
 #' [developer platform](https://platform.openai.com).
 #'
 #' @param system_prompt A system prompt to set the behavior of the assistant.
-#' @param base_url The base URL to the API endpoint.
+#' @param base_url The base URL to the API endpoint; the default is the
+#'   `OPENAI_BASE_URL` environment variable if set, and OpenAI's public API
+#'   otherwise.
 #' @param api_key `r lifecycle::badge("deprecated")` Use `credentials` instead.
 #' @param credentials `r api_key_param("OPENAI_API_KEY")`
 #' @param model `r param_model("gpt-6.1-terra", "openai")`
@@ -59,7 +61,7 @@ NULL
 #' \dontshow{ellmer:::vcr_example_end()}
 chat_openai <- function(
   system_prompt = NULL,
-  base_url = "https://api.openai.com/v1",
+  base_url = NULL,
   api_key = NULL,
   credentials = NULL,
   model = NULL,
@@ -69,6 +71,7 @@ chat_openai <- function(
   service_tier = c("auto", "default", "flex", "priority"),
   echo = c("none", "output", "all")
 ) {
+  base_url <- base_url %||% openai_base_url()
   model <- set_default(model, "gpt-6.1-terra")
   echo <- check_echo(echo)
   service_tier <- arg_match(service_tier)
@@ -104,10 +107,11 @@ chat_openai <- function(
 #' @rdname chat_openai
 #' @export
 models_openai <- function(
-  base_url = "https://api.openai.com/v1",
+  base_url = NULL,
   api_key = NULL,
   credentials = NULL
 ) {
+  base_url <- base_url %||% openai_base_url()
   credentials <- as_credentials(
     "models_openai",
     \() openai_key(),

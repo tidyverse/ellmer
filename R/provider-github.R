@@ -12,6 +12,7 @@
 #' @param model `r param_model("gpt-5")`
 #' @param params Common model parameters, usually created by [params()].
 #' @export
+#' @param base_url The base URL to the API endpoint.
 #' @inheritParams chat_openai
 #' @inherit chat_openai return
 #' @examples

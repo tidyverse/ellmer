@@ -16,6 +16,7 @@ NULL
 #' @param credentials `r api_key_param("GROQ_API_KEY")`
 #' @param model `r param_model("openai/gpt-oss-20b")`
 #' @param params Common model parameters, usually created by [params()].
+#' @param base_url The base URL to the API endpoint.
 #' @inheritParams chat_openai
 #' @inherit chat_openai return
 #' @examples

@@ -7,7 +7,7 @@
 \usage{
 chat_openai(
   system_prompt = NULL,
-  base_url = "https://api.openai.com/v1",
+  base_url = NULL,
   api_key = NULL,
   credentials = NULL,
   model = NULL,
@@ -18,16 +18,14 @@ chat_openai(
   echo = c("none", "output", "all")
 )
 
-models_openai(
-  base_url = "https://api.openai.com/v1",
-  api_key = NULL,
-  credentials = NULL
-)
+models_openai(base_url = NULL, api_key = NULL, credentials = NULL)
 }
 \arguments{
 \item{system_prompt}{A system prompt to set the behavior of the assistant.}
 
-\item{base_url}{The base URL to the API endpoint.}
+\item{base_url}{The base URL to the API endpoint; the default is the
+\code{OPENAI_BASE_URL} environment variable if set, and OpenAI's public API
+otherwise.}
 
 \item{api_key}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{credentials} instead.}
 

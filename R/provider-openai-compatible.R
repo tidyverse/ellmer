@@ -166,6 +166,17 @@ openai_key <- function() {
   key_get("OPENAI_API_KEY")
 }
 
+# Match the official OpenAI SDKs, which read OPENAI_BASE_URL (including the
+# /v1 suffix)
+openai_base_url <- function() {
+  base_url <- Sys.getenv("OPENAI_BASE_URL")
+  if (identical(base_url, "")) {
+    "https://api.openai.com/v1"
+  } else {
+    sub("/+$", "", base_url)
+  }
+}
+
 # Base request -----------------------------------------------------------------
 
 method(base_request, ProviderOpenAICompatible) <- function(provider) {
