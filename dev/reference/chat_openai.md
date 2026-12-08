@@ -19,7 +19,7 @@ You will need to sign up for a developer account (and pay for it) at the
 ``` r
 chat_openai(
   system_prompt = NULL,
-  base_url = "https://api.openai.com/v1",
+  base_url = NULL,
   api_key = NULL,
   credentials = NULL,
   model = NULL,
@@ -30,11 +30,7 @@ chat_openai(
   echo = c("none", "output", "all")
 )
 
-models_openai(
-  base_url = "https://api.openai.com/v1",
-  api_key = NULL,
-  credentials = NULL
-)
+models_openai(base_url = NULL, api_key = NULL, credentials = NULL)
 ```
 
 ## Arguments
@@ -45,7 +41,9 @@ models_openai(
 
 - base_url:
 
-  The base URL to the API endpoint.
+  The base URL to the API endpoint; the default is the `OPENAI_BASE_URL`
+  environment variable if set (which, following the official SDKs,
+  should include `/v1`), and OpenAI's public API otherwise.
 
 - api_key:
 

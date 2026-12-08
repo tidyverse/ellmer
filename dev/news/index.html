@@ -64,6 +64,8 @@
 <li>
 <code><a href="../reference/chat_deepseek.html">chat_deepseek()</a></code> now supports <code>params(reasoning_effort = ...)</code> and sends previous thinking back to the model (<a href="https://github.com/songyue-chen" class="external-link">@songyue-chen</a>, <a href="https://github.com/tidyverse/ellmer/issues/1229" class="external-link">#1229</a>).</li>
 <li>
+<code><a href="../reference/chat_openai.html">chat_openai()</a></code> and <code><a href="../reference/chat_openai.html">models_openai()</a></code> now default <code>base_url</code> to the <code>OPENAI_BASE_URL</code> environment variable when it’s set, matching the official SDKs (<a href="https://github.com/marcosnav" class="external-link">@marcosnav</a>, <a href="https://github.com/tidyverse/ellmer/issues/713" class="external-link">#713</a>).</li>
+<li>
 <code><a href="../reference/chat_openrouter.html">chat_openrouter()</a></code> no longer errors when <code>chat_structured()</code> is used with a <code>required = FALSE</code> type and an OpenAI model (<a href="https://github.com/thisisnic" class="external-link">@thisisnic</a>, <a href="https://github.com/tidyverse/ellmer/issues/1222" class="external-link">#1222</a>).</li>
 <li>
 <code><a href="../reference/chat_openrouter.html">chat_openrouter()</a></code> no longer errors with free models (<a href="https://github.com/thisisnic" class="external-link">@thisisnic</a>, <a href="https://github.com/tidyverse/ellmer/issues/1236" class="external-link">#1236</a>).</li>

@@ -15,6 +15,13 @@
   thinking back to the model
   ([@songyue-chen](https://github.com/songyue-chen),
   [\#1229](https://github.com/tidyverse/ellmer/issues/1229)).
+- [`chat_openai()`](https://ellmer.tidyverse.org/dev/reference/chat_openai.md)
+  and
+  [`models_openai()`](https://ellmer.tidyverse.org/dev/reference/chat_openai.md)
+  now default `base_url` to the `OPENAI_BASE_URL` environment variable
+  when it’s set, matching the official SDKs
+  ([@marcosnav](https://github.com/marcosnav),
+  [\#713](https://github.com/tidyverse/ellmer/issues/713)).
 - [`chat_openrouter()`](https://ellmer.tidyverse.org/dev/reference/chat_openrouter.md)
   no longer errors when `chat_structured()` is used with a
   `required = FALSE` type and an OpenAI model
