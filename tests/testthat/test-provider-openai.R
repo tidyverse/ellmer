@@ -169,17 +169,23 @@ test_that("can match prices for some common models", {
 
 test_that("base_url defaults to OPENAI_BASE_URL when set", {
   withr::local_envvar(OPENAI_BASE_URL = "https://example.com/v1")
-  chat <- chat_openai_test(credentials = function() "key")
+  chat <- chat_openai_test(credentials = \() "key")
   expect_equal(chat$get_provider()@base_url, "https://example.com/v1")
+
+  local_mocked_bindings(models_list = \(provider) provider@base_url)
+  expect_equal(models_openai(credentials = \() "key"), "https://example.com/v1")
 
   chat <- chat_openai_test(
     base_url = "https://explicit.com/v1",
-    credentials = function() "key"
+    credentials = \() "key"
   )
   expect_equal(chat$get_provider()@base_url, "https://explicit.com/v1")
 
   withr::local_envvar(OPENAI_BASE_URL = "https://example.com/v1/")
   expect_equal(openai_base_url(), "https://example.com/v1")
+
+  withr::local_envvar(OPENAI_BASE_URL = "")
+  expect_equal(openai_base_url(), "https://api.openai.com/v1")
 
   withr::local_envvar(OPENAI_BASE_URL = NA)
   expect_equal(openai_base_url(), "https://api.openai.com/v1")
