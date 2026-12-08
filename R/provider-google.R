@@ -48,7 +48,6 @@ NULL
 #'   and `chat_google_vertex()` the
 #'   [generateContent API](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/inference),
 #'   so use the field names from the matching request body.
-#' @param base_url The base URL to the API endpoint.
 #' @inheritParams chat_openai
 #' @inherit chat_openai return
 #' @family chatbots

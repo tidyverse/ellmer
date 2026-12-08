@@ -21,7 +21,6 @@ NULL
 #' chat$chat("Tell me three jokes about statisticians")
 #' }
 #'
-#' @param base_url The base URL to the API endpoint.
 #' @inheritParams chat_openai
 #' @param model `r param_model(NULL, "lmstudio")`
 #' @param credentials LM Studio doesn't require credentials for local usage
