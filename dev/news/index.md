@@ -31,6 +31,12 @@
   no longer errors with free models
   ([@thisisnic](https://github.com/thisisnic),
   [\#1236](https://github.com/tidyverse/ellmer/issues/1236)).
+- [`chat_posit()`](https://ellmer.tidyverse.org/dev/reference/chat_posit.md)
+  and
+  [`models_posit()`](https://ellmer.tidyverse.org/dev/reference/chat_posit.md)
+  now report prices for all current Posit AI models
+  ([@thisisnic](https://github.com/thisisnic),
+  [\#1226](https://github.com/tidyverse/ellmer/issues/1226)).
 - [`models_aws_bedrock()`](https://ellmer.tidyverse.org/dev/reference/chat_aws_bedrock.md)
   with `api = "messages"` or `api = "responses"` now lists models from
   `base_url` and `AWS_ENDPOINT_URL_BEDROCK_MANTLE`, the same as chat
