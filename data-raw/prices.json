@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "min_ellmer_version": "0.5.0",
-  "updated_at": "2026-12-07T18:04:02Z",
+  "updated_at": "2026-12-10T21:28:19Z",
   "data": [
     {
       "provider": "AWS/Bedrock",
@@ -15840,6 +15840,38 @@
     },
     {
       "provider": "AWS/Bedrock",
+      "model": "global.zai.glm-5.4",
+      "variant": "",
+      "input": 1.4,
+      "output": 4.4,
+      "cached_input": 0.26
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "global.zai.glm-5.4",
+      "variant": "batches",
+      "input": 0.7,
+      "output": 2.2,
+      "cached_input": 0.13
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "global.zai.glm-5.4",
+      "variant": "flex",
+      "input": 0.7,
+      "output": 2.2,
+      "cached_input": 0.13
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "global.zai.glm-5.4",
+      "variant": "priority",
+      "input": 2.45,
+      "output": 7.7,
+      "cached_input": 0.455
+    },
+    {
+      "provider": "AWS/Bedrock",
       "model": "google.gemma-3-12b-it",
       "variant": "",
       "input": 0.09,
@@ -22027,6 +22059,38 @@
       "input": 3.234,
       "output": 10.164,
       "cached_input": 0.6006
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.zai.glm-5.4",
+      "variant": "",
+      "input": 1.54,
+      "output": 4.84,
+      "cached_input": 0.286
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.zai.glm-5.4",
+      "variant": "batches",
+      "input": 0.77,
+      "output": 2.42,
+      "cached_input": 0.143
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.zai.glm-5.4",
+      "variant": "flex",
+      "input": 0.77,
+      "output": 2.42,
+      "cached_input": 0.143
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.zai.glm-5.4",
+      "variant": "priority",
+      "input": 2.695,
+      "output": 8.47,
+      "cached_input": 0.5005
     },
     {
       "provider": "AWS/Bedrock",
@@ -28841,6 +28905,20 @@
     },
     {
       "provider": "Google/Gemini",
+      "model": "gemini-nano-banana-3",
+      "variant": "",
+      "input": 1.5,
+      "output": 7.5
+    },
+    {
+      "provider": "Google/Gemini",
+      "model": "gemini-nano-banana-3",
+      "variant": "batches",
+      "input": 0.75,
+      "output": 3.75
+    },
+    {
+      "provider": "Google/Gemini",
       "model": "gemini-omni-1.1-flash",
       "variant": "",
       "input": 1.5,
@@ -28946,6 +29024,20 @@
       "variant": "",
       "input": 1,
       "output": 5
+    },
+    {
+      "provider": "Google/Gemini",
+      "model": "gemini-transcribe-1",
+      "variant": "",
+      "input": 1.25,
+      "output": 7.5
+    },
+    {
+      "provider": "Google/Gemini",
+      "model": "gemini-transcribe-live-1",
+      "variant": "",
+      "input": 2.5,
+      "output": 15
     },
     {
       "provider": "Google/Gemini",
@@ -29707,6 +29799,30 @@
     },
     {
       "provider": "Google/Vertex",
+      "model": "gemini-nano-banana-3",
+      "variant": "",
+      "input": 1.5,
+      "output": 7.5,
+      "cached_input": 0.15
+    },
+    {
+      "provider": "Google/Vertex",
+      "model": "gemini-nano-banana-3",
+      "variant": "batches",
+      "input": 0.75,
+      "output": 3.75,
+      "cached_input": 0.075
+    },
+    {
+      "provider": "Google/Vertex",
+      "model": "gemini-nano-banana-3",
+      "variant": "priority",
+      "input": 2.7,
+      "output": 13.5,
+      "cached_input": 0.27
+    },
+    {
+      "provider": "Google/Vertex",
       "model": "gemini-omni-flash-preview",
       "variant": "",
       "input": 1.5,
@@ -29992,6 +30108,30 @@
     {
       "provider": "Google/Vertex",
       "model": "vertex_ai/gemini-nano-banana-2.1",
+      "variant": "priority",
+      "input": 2.7,
+      "output": 13.5,
+      "cached_input": 0.27
+    },
+    {
+      "provider": "Google/Vertex",
+      "model": "vertex_ai/gemini-nano-banana-3",
+      "variant": "",
+      "input": 1.5,
+      "output": 7.5,
+      "cached_input": 0.15
+    },
+    {
+      "provider": "Google/Vertex",
+      "model": "vertex_ai/gemini-nano-banana-3",
+      "variant": "batches",
+      "input": 0.75,
+      "output": 3.75,
+      "cached_input": 0.075
+    },
+    {
+      "provider": "Google/Vertex",
+      "model": "vertex_ai/gemini-nano-banana-3",
       "variant": "priority",
       "input": 2.7,
       "output": 13.5,
@@ -33762,103 +33902,39 @@
     },
     {
       "provider": "Posit",
-      "model": "claude-fable-5",
+      "model": "claude-haiku-5-5",
       "variant": "",
-      "input": 11,
-      "output": 55,
-      "cached_input": 1.1
+      "input": 0.11,
+      "output": 0.55,
+      "cached_input": 0.011
     },
     {
       "provider": "Posit",
-      "model": "claude-fable-5",
-      "variant": "batches",
-      "input": 5.5,
-      "output": 27.5,
-      "cached_input": 0.55
+      "model": "claude-opus-5-5",
+      "variant": "",
+      "input": 4.4,
+      "output": 22,
+      "cached_input": 0.22
     },
     {
       "provider": "Posit",
-      "model": "claude-haiku-4-5",
+      "model": "claude-sonnet-5-5",
       "variant": "",
-      "input": 1.1,
-      "output": 5.5,
+      "input": 2.2,
+      "output": 11,
       "cached_input": 0.11
     },
     {
       "provider": "Posit",
-      "model": "claude-haiku-4-5",
-      "variant": "batches",
-      "input": 0.55,
-      "output": 2.75,
-      "cached_input": 0.055
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-5",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "variant": "",
-      "input": 5.5,
-      "output": 27.5,
-      "cached_input": 0.55
+      "input": 0.33,
+      "output": 1.32,
+      "cached_input": 0.0077
     },
     {
       "provider": "Posit",
-      "model": "claude-opus-4-5",
-      "variant": "batches",
-      "input": 2.75,
-      "output": 13.75,
-      "cached_input": 0.275
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-6",
-      "variant": "",
-      "input": 5.5,
-      "output": 27.5,
-      "cached_input": 0.55
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-6",
-      "variant": "batches",
-      "input": 2.75,
-      "output": 13.75,
-      "cached_input": 0.275
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-7",
-      "variant": "",
-      "input": 5.5,
-      "output": 27.5,
-      "cached_input": 0.55
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-7",
-      "variant": "batches",
-      "input": 2.75,
-      "output": 13.75,
-      "cached_input": 0.275
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-8",
-      "variant": "",
-      "input": 5.5,
-      "output": 27.5,
-      "cached_input": 0.55
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-opus-4-8",
-      "variant": "batches",
-      "input": 2.75,
-      "output": 13.75,
-      "cached_input": 0.275
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-sonnet-4-5",
+      "model": "moonshotai/Kimi-K3",
       "variant": "",
       "input": 3.3,
       "output": 16.5,
@@ -33866,35 +33942,27 @@
     },
     {
       "provider": "Posit",
-      "model": "claude-sonnet-4-5",
-      "variant": "batches",
-      "input": 1.65,
-      "output": 8.25,
-      "cached_input": 0.165
-    },
-    {
-      "provider": "Posit",
-      "model": "claude-sonnet-4-6",
+      "model": "moonshotai/Kimi-K3.1-Pro",
       "variant": "",
-      "input": 3.3,
-      "output": 16.5,
-      "cached_input": 0.33
+      "input": 2.2,
+      "output": 11,
+      "cached_input": 0.22
     },
     {
       "provider": "Posit",
-      "model": "claude-sonnet-4-6",
-      "variant": "batches",
-      "input": 1.65,
-      "output": 8.25,
-      "cached_input": 0.165
-    },
-    {
-      "provider": "Posit",
-      "model": "google/gemma-4-26B-A4B-it",
+      "model": "zai-org/GLM-5.3",
       "variant": "",
-      "input": 0.3,
-      "output": 1.5,
-      "cached_input": 0.03
+      "input": 1.54,
+      "output": 4.84,
+      "cached_input": 0.154
+    },
+    {
+      "provider": "Posit",
+      "model": "zai-org/GLM-5.3-Flash",
+      "variant": "",
+      "input": 0.165,
+      "output": 0.55,
+      "cached_input": 0.033
     }
   ]
 }

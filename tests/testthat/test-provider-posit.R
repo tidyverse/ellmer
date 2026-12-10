@@ -12,6 +12,11 @@ test_that("uses the OpenAI-compatible API for other models", {
   expect_equal(provider@base_url, "https://gateway.posit.ai/openai/v1")
 })
 
+test_that("default model has a price", {
+  chat <- chat_posit()
+  expect_true(has_cost(chat$get_provider()@name, chat$get_model_object()@name))
+})
+
 test_that("set_model() swaps to the OpenAI provider for non-Claude models", {
   chat <- chat_posit(model = "claude-sonnet-4-6")
   chat$set_model("google/gemma-4-26B-A4B-it")
@@ -171,13 +176,13 @@ available_posit_models <- function() {
 }
 
 test_that("supports tool calling with Claude models", {
-  model <- "claude-sonnet-4-6"
+  model <- "claude-sonnet-5-5"
   skip_if_not(model %in% available_posit_models())
   test_tools_simple(\(...) chat_posit(model = model, ...))
 })
 
-test_that("supports tool calling with Gemma models", {
-  model <- "google/gemma-4-26B-A4B-it"
+test_that("supports tool calling with open models", {
+  model <- "zai-org/GLM-5.3-Flash"
   skip_if_not(model %in% available_posit_models())
   test_tools_simple(\(...) chat_posit(model = model, ...))
 })

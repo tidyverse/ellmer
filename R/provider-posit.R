@@ -115,11 +115,12 @@ models_posit <- function(
   resp <- req_perform(req)
   json <- resp_body_json(resp)
 
-  data.frame(
+  df <- data.frame(
     id = map_chr(json$chat, "[[", "id"),
     name = map_chr(json$chat, "[[", "display_name"),
     max_context_length = map_token_limit(json$chat, "max_context_length")
   )
+  cbind(df, match_prices("Posit", df$id))
 }
 
 ProviderPositAnthropic <- new_class(
