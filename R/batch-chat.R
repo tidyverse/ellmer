@@ -98,13 +98,22 @@ batch_chat <- function(chat, prompts, path, wait = TRUE, ignore_hash = FALSE) {
 
   assistant_turns <- job$result_turns()
   map2(job$user_turns, assistant_turns, function(user, assistant) {
-    if (!is.null(assistant)) {
+    if (!turn_failed(assistant)) {
       # Logged on retrieval
       chat$clone()$add_turn(user, assistant, log_tokens = FALSE)
     } else {
       NULL
     }
   })
+}
+
+batch_result_error <- function(message, status_code = NULL, response = NULL) {
+  rlang::error_cnd(
+    class = "ellmer_batch_error",
+    message = message,
+    status_code = status_code,
+    response = response
+  )
 }
 
 #' @export

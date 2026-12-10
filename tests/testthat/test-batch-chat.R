@@ -197,3 +197,74 @@ test_that("informative error for bad inputs", {
     batch_chat(chat_openai, list("a"), path = "x", wait = 1)
   })
 })
+
+test_that("batch_chat_structured records failed batch items in .error", {
+  ok_body <- list(
+    output = list(list(
+      type = "message",
+      content = list(list(type = "output_text", text = '{"x":"hello"}'))
+    )),
+    usage = list(input_tokens = 10L, output_tokens = 2L)
+  )
+  rate_limited <- list(
+    status_code = 429L,
+    body = list(error = list(message = "Rate limit reached"))
+  )
+
+  local_mocked_bindings(
+    batch_submit = function(...) list(id = "123"),
+    batch_poll = function(...) list(id = "123"),
+    batch_status = function(...) list(working = FALSE, n_processing = 0L, n_succeeded = 1L, n_failed = 1L),
+    batch_retrieve = function(...) list(list(status_code = 200L, body = ok_body), rate_limited)
+  )
+
+  path <- withr::local_tempfile(fileext = ".json")
+  out <- batch_chat_structured(
+    chat_openai_test(),
+    list("first", "second"),
+    path = path,
+    type = type_object(x = type_string())
+  )
+
+  expect_equal(out$x, c("hello", NA_character_))
+  expect_null(out$.error[[1]])
+  expect_s3_class(out$.error[[2]], "ellmer_batch_error")
+  expect_equal(out$.error[[2]]$status_code, 429L)
+  expect_match(conditionMessage(out$.error[[2]]), "429")
+  expect_match(conditionMessage(out$.error[[2]]), "Rate limit reached")
+
+  # batch_chat() and batch_chat_text() continue to return NULL / NA for failed items
+  chats <- batch_chat(chat_openai_test(), list("first", "second"), path = path)
+  expect_null(chats[[2]])
+  texts <- batch_chat_text(chat_openai_test(), list("first", "second"), path = path)
+  expect_true(is.na(texts[[2]]))
+})
+
+test_that("batch_result_turn returns ellmer_batch_error for failed items across providers", {
+  claude <- chat_anthropic(credentials = function() "key")
+  claude_err <- batch_result_turn(
+    claude$get_provider(),
+    claude$get_model_object(),
+    list(type = "errored", error = list(error = list(message = "Overloaded")))
+  )
+  expect_s3_class(claude_err, "ellmer_batch_error")
+  expect_match(conditionMessage(claude_err), "Overloaded")
+
+  groq <- chat_groq(credentials = function() "key")
+  groq_err <- batch_result_turn(
+    groq$get_provider(),
+    groq$get_model_object(),
+    list(status_code = 429L, body = list(error = list(message = "Too many requests")))
+  )
+  expect_s3_class(groq_err, "ellmer_batch_error")
+  expect_equal(groq_err$status_code, 429L)
+
+  gemini <- chat_google_gemini(credentials = function() "key")
+  gemini_err <- batch_result_turn(
+    gemini$get_provider(),
+    gemini$get_model_object(),
+    list(status_code = 503L, error = list(message = "Service unavailable"))
+  )
+  expect_s3_class(gemini_err, "ellmer_batch_error")
+  expect_equal(gemini_err$status_code, 503L)
+})
