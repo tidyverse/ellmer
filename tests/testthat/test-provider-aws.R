@@ -259,6 +259,32 @@ test_that("can use extended thinking", {
   expect_match(resp, "\\S")
 })
 
+test_that("stream_content() emits thinking (#1088)", {
+  provider <- test_aws_bedrock_provider()
+  delta <- function(delta) {
+    list(
+      event_type = "contentBlockDelta",
+      contentBlockIndex = 0L,
+      delta = delta
+    )
+  }
+
+  expect_equal(
+    stream_content(
+      provider,
+      delta(list(reasoningContent = list(text = "Hmm")))
+    ),
+    list(ContentThinking("Hmm"))
+  )
+  expect_equal(
+    stream_content(
+      provider,
+      delta(list(reasoningContent = list(signature = "abc")))
+    ),
+    list()
+  )
+})
+
 test_that("as_json() replays unsigned thinking blocks as text", {
   provider <- chat_aws_bedrock_test()$get_provider()
 
