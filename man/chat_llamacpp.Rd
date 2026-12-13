@@ -12,7 +12,6 @@ chat_llamacpp(
   params = NULL,
   api_args = list(),
   echo = NULL,
-  api_key = NULL,
   credentials = NULL,
   api_headers = character()
 )
@@ -25,10 +24,12 @@ models_llamacpp(
 \arguments{
 \item{system_prompt}{A system prompt to set the behavior of the assistant.}
 
-\item{base_url}{The base URL for the llama.cpp server.}
+\item{base_url}{The base URL for the llama.cpp server. Defaults to
+\verb{http://localhost:8080} or the \code{LLAMACPP_BASE_URL} environment variable.}
 
-\item{model}{The model name. If \code{NULL} (default), automatically uses
-whichever model is currently loaded by the llama.cpp server.}
+\item{model}{The model to use for the chat. If \code{NULL} (the default), uses
+whichever model the llama.cpp server has loaded. Use \code{models_llamacpp()}
+to see all options.}
 
 \item{params}{Common model parameters, usually created by \code{\link[=params]{params()}}.}
 
@@ -46,15 +47,19 @@ when running at the console).
 
 Note this only affects the \code{chat()} method.}
 
-\item{api_key}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{credentials} instead.}
+\item{credentials}{llama.cpp doesn't require credentials for local usage
+and in most cases you do not need to provide \code{credentials}.
 
-\item{credentials}{Optional credentials for authenticated access.}
+However, if you're accessing a llama.cpp instance hosted behind a reverse
+proxy or secured endpoint that enforces bearer‐token authentication, you
+can set the \code{LLAMACPP_API_KEY} environment variable or provide a callback
+function to \code{credentials}.}
 
 \item{api_headers}{Named character vector of arbitrary extra headers appended
 to every chat API call.}
 }
 \value{
-A data frame with columns \code{id}, \code{created_at}, and \code{owned_by}.
+A \link{Chat} object.
 }
 \description{
 To use \code{chat_llamacpp()} first download and install
@@ -80,9 +85,6 @@ Built on top of \code{\link[=chat_openai_compatible]{chat_openai_compatible()}}.
 \item Only one model can be loaded at a time (unless using multiple server instances)
 }
 }
-
-Queries the llama.cpp server to see which models are currently loaded.
-Unlike Ollama, llama.cpp typically loads a single model at server startup.
 }
 \examples{
 \dontrun{
