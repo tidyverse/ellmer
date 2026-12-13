@@ -128,26 +128,18 @@ llamacpp_credentials <- function(credentials = NULL) {
 }
 
 method(chat_params, ProviderLlamaCpp) <- function(provider, params) {
-  # llama.cpp server supports OpenAI-compatible parameters plus some extras
-  # https://github.com/ggerganov/llama.cpp/blob/master/examples/server/README.md
+  # https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
   standardise_params(
     params,
     c(
       frequency_penalty = "frequency_penalty",
+      max_tokens = "max_tokens",
       presence_penalty = "presence_penalty",
       seed = "seed",
       stop = "stop_sequences",
       temperature = "temperature",
-      top_p = "top_p",
       top_k = "top_k",
-      max_tokens = "max_tokens"
-      # llama.cpp specific parameters
-      #repeat_penalty = "repeat_penalty",
-      #mirostat = "mirostat",
-      #mirostat_tau = "mirostat_tau",
-      #mirostat_eta = "mirostat_eta",
-      #n_probs = "n_probs",
-      #min_p = "min_p"
+      top_p = "top_p"
     )
   )
 }
