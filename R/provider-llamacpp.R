@@ -82,10 +82,10 @@ chat_llamacpp <- function(
 
   if (is.null(model) && length(models) == 0) {
     cli::cli_abort("No models are loaded in the llama.cpp server.")
-  } else if (is.null(model)) {
-    model <- models[[1]]
-    cli::cli_inform("Using model {.val {model}}.")
-  } else if (!model %in% models) {
+  }
+  model <- set_default(model, models[[1]])
+
+  if (!model %in% models) {
     cli::cli_abort(c(
       "Model {.val {model}} is not available in llama.cpp.",
       i = "See available models with {.run ellmer::models_llamacpp()}."
@@ -194,11 +194,10 @@ has_llamacpp <- function(
     {
       req <- request(base_url)
       req <- ellmer_req_credentials(req, credentials(), "Authorization")
-      # Use /v1/models as health check
-      req <- req_url_path_append(req, "v1/models")
+      req <- req_url_path_append(req, "/v1/models")
       req_perform(req)
       TRUE
     },
-    error = function(e) FALSE
+    httr2_error = function(cnd) FALSE
   )
 }
