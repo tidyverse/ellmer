@@ -61,9 +61,8 @@ chat_llamacpp <- function(
 
   if (!has_llamacpp(base_url, credentials)) {
     cli::cli_abort(c(
-      "Can't find running llama.cpp server at {.val {base_url}}.",
-      i = "Start the server with: {.code ./llama-server -m /path/to/model.gguf}",
-      i = "Or set {.envvar LLAMACPP_BASE_URL} to the correct URL."
+      "Can't find llama.cpp server at {.url {base_url}}.",
+      i = "Start it with {.code llama-server -m /path/to/model.gguf}."
     ))
   }
 
