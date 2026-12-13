@@ -30,7 +30,6 @@
 #'   whichever model is currently loaded by the llama.cpp server.
 #' @param base_url The base URL for the llama.cpp server. Defaults to
 #'   `http://localhost:8080` or the `LLAMACPP_BASE_URL` environment variable.
-#' @param api_key `r lifecycle::badge("deprecated")` Use `credentials` instead.
 #' @param credentials llama.cpp doesn't require credentials for local usage
 #'   and in most cases you do not need to provide `credentials`.
 #'
@@ -65,11 +64,10 @@ chat_llamacpp <- function(
   params = NULL,
   api_args = list(),
   echo = NULL,
-  api_key = NULL,
   credentials = NULL,
   api_headers = character()
 ) {
-  credentials <- llamacpp_credentials(credentials, api_key)
+  credentials <- llamacpp_credentials(credentials)
 
   if (!has_llamacpp(base_url, credentials)) {
     cli::cli_abort(c(
@@ -126,12 +124,11 @@ ProviderLlamaCpp <- new_class(
   parent = ProviderOpenAICompatible
 )
 
-llamacpp_credentials <- function(credentials = NULL, api_key = NULL) {
+llamacpp_credentials <- function(credentials = NULL) {
   as_credentials(
     "chat_llamacpp",
     function() Sys.getenv("LLAMACPP_API_KEY", ""),
-    credentials = credentials,
-    api_key = api_key
+    credentials = credentials
   )
 }
 
