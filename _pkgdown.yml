@@ -53,6 +53,7 @@ reference:
   - chat_cloudflare
   - chat_groq
   - chat_huggingface
+  - chat_llamacpp
   - chat_lmstudio
   - chat_mistral
   - chat_openai_compatible
