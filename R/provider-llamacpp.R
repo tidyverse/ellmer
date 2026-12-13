@@ -168,17 +168,8 @@ skip_if_no_llamacpp <- function() {
   }
 }
 
-#' List models loaded in llama.cpp server
-#'
-#' @description
-#' Queries the llama.cpp server to see which models are currently loaded.
-#' Unlike Ollama, llama.cpp typically loads a single model at server startup.
-#'
 #' @export
 #' @rdname chat_llamacpp
-#' @param base_url The base URL for the llama.cpp server.
-#' @param credentials Optional credentials for authenticated access.
-#' @return A data frame with columns `id`, `created_at`, and `owned_by`.
 models_llamacpp <- function(
   base_url = Sys.getenv("LLAMACPP_BASE_URL", "http://localhost:8080"),
   credentials = NULL
