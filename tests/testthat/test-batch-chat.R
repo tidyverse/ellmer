@@ -214,8 +214,12 @@ test_that("batch_chat_structured records failed batch items in .error", {
   local_mocked_bindings(
     batch_submit = function(...) list(id = "123"),
     batch_poll = function(...) list(id = "123"),
-    batch_status = function(...) list(working = FALSE, n_processing = 0L, n_succeeded = 1L, n_failed = 1L),
-    batch_retrieve = function(...) list(list(status_code = 200L, body = ok_body), rate_limited)
+    batch_status = function(...) {
+      list(working = FALSE, n_processing = 0L, n_succeeded = 1L, n_failed = 1L)
+    },
+    batch_retrieve = function(...) {
+      list(list(status_code = 200L, body = ok_body), rate_limited)
+    }
   )
 
   path <- withr::local_tempfile(fileext = ".json")
@@ -236,7 +240,11 @@ test_that("batch_chat_structured records failed batch items in .error", {
   # batch_chat() and batch_chat_text() continue to return NULL / NA for failed items
   chats <- batch_chat(chat_openai_test(), list("first", "second"), path = path)
   expect_null(chats[[2]])
-  texts <- batch_chat_text(chat_openai_test(), list("first", "second"), path = path)
+  texts <- batch_chat_text(
+    chat_openai_test(),
+    list("first", "second"),
+    path = path
+  )
   expect_true(is.na(texts[[2]]))
 })
 
@@ -254,7 +262,10 @@ test_that("batch_result_turn returns ellmer_batch_error for failed items across 
   groq_err <- batch_result_turn(
     groq$get_provider(),
     groq$get_model_object(),
-    list(status_code = 429L, body = list(error = list(message = "Too many requests")))
+    list(
+      status_code = 429L,
+      body = list(error = list(message = "Too many requests"))
+    )
   )
   expect_s3_class(groq_err, "ellmer_batch_error")
   expect_equal(groq_err$status_code, 429L)
