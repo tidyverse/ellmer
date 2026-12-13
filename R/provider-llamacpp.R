@@ -26,8 +26,9 @@
 #' * Only one model can be loaded at a time (unless using multiple server instances)
 #'
 #' @inheritParams chat_openai
-#' @param model The model name. If `NULL` (default), automatically uses
-#'   whichever model is currently loaded by the llama.cpp server.
+#' @param model The model to use for the chat. If `NULL` (the default), uses
+#'   whichever model the llama.cpp server has loaded. Use `models_llamacpp()`
+#'   to see all options.
 #' @param base_url The base URL for the llama.cpp server. Defaults to
 #'   `http://localhost:8080` or the `LLAMACPP_BASE_URL` environment variable.
 #' @param credentials llama.cpp doesn't require credentials for local usage
@@ -77,23 +78,17 @@ chat_llamacpp <- function(
     ))
   }
 
-  models <- models_llamacpp(base_url, credentials)
+  models <- models_llamacpp(base_url, credentials)$id
 
-  if (is.null(model)) {
-    if (nrow(models) == 0) {
-      cli::cli_abort(c(
-        "No models are currently loaded in the llama.cpp server.",
-        i = "Start the server with a model: {.code ./llama-server -m /path/to/model.gguf}"
-      ))
-    }
-    # Use the first (and typically only) loaded model
-    model <- models$id[1]
-    cli::cli_inform("Using loaded model: {.val {model}}")
-  } else if (!model %in% models$id) {
-    cli::cli_warn(c(
-      "Model {.val {model}} not found in server's loaded models.",
-      i = "Server has: {.val {models$id}}",
-      i = "Proceeding anyway - the server may still accept this model name."
+  if (is.null(model) && length(models) == 0) {
+    cli::cli_abort("No models are loaded in the llama.cpp server.")
+  } else if (is.null(model)) {
+    model <- models[[1]]
+    cli::cli_inform("Using model {.val {model}}.")
+  } else if (!model %in% models) {
+    cli::cli_abort(c(
+      "Model {.val {model}} is not available in llama.cpp.",
+      i = "See available models with {.run ellmer::models_llamacpp()}."
     ))
   }
 
