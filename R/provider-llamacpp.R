@@ -183,9 +183,12 @@ has_llamacpp <- function(
       req <- request(base_url)
       req <- ellmer_req_credentials(req, credentials(), "Authorization")
       req <- req_url_path_append(req, "/v1/models")
+      # Any reply means a server is there, even an error such as the 503 that
+      # llama.cpp returns while the model loads; models_llamacpp() reports it.
+      req <- req_error(req, is_error = \(resp) FALSE)
       req_perform(req)
       TRUE
     },
-    httr2_error = function(cnd) FALSE
+    httr2_failure = function(cnd) FALSE
   )
 }
