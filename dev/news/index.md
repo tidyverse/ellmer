@@ -15,6 +15,13 @@
   thinking back to the model
   ([@songyue-chen](https://github.com/songyue-chen),
   [\#1229](https://github.com/tidyverse/ellmer/issues/1229)).
+- New
+  [`chat_llamacpp()`](https://ellmer.tidyverse.org/dev/reference/chat_llamacpp.md)
+  and
+  [`models_llamacpp()`](https://ellmer.tidyverse.org/dev/reference/chat_llamacpp.md)
+  add initial support for llama.cpp servers
+  ([@frankiethull](https://github.com/frankiethull),
+  [\#884](https://github.com/tidyverse/ellmer/issues/884)).
 - [`chat_openai()`](https://ellmer.tidyverse.org/dev/reference/chat_openai.md)
   and
   [`models_openai()`](https://ellmer.tidyverse.org/dev/reference/chat_openai.md)

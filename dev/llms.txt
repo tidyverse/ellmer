@@ -357,6 +357,9 @@ providers are especially welcome.
   : Chat with a model hosted on Groq
 - [`chat_huggingface()`](https://ellmer.tidyverse.org/dev/reference/chat_huggingface.md)
   : Chat with a model hosted on Hugging Face Serverless Inference API
+- [`chat_llamacpp()`](https://ellmer.tidyverse.org/dev/reference/chat_llamacpp.md)
+  [`models_llamacpp()`](https://ellmer.tidyverse.org/dev/reference/chat_llamacpp.md)
+  : Chat with a local llama.cpp server
 - [`chat_lmstudio()`](https://ellmer.tidyverse.org/dev/reference/chat_lmstudio.md)
   [`models_lmstudio()`](https://ellmer.tidyverse.org/dev/reference/chat_lmstudio.md)
   : Chat with a local LM Studio model
