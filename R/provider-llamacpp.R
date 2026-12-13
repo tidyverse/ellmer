@@ -1,29 +1,29 @@
+#' @include provider-openai-compatible.R
+NULL
+
 #' Chat with a local llama.cpp server
 #'
 #' @description
+#' `r support_badge("community")`
+#'
 #' To use `chat_llamacpp()` first download and install
-#' [llama.cpp](https://github.com/ggerganov/llama.cpp). Then start the server
+#' [llama.cpp](https://github.com/ggml-org/llama.cpp). Then start the server
 #' with a GGUF model file:
 #'
 #' ```bash
-#' ./llama-server -m /path/to/model.gguf
+#' llama-server -m /path/to/model.gguf --alias my-model
 #' ```
 #'
-#' llama.cpp can load GGUF files directly, including models from your local
-#' Ollama installation (typically in `~/.ollama/models/blobs/`), allowing you
-#' to reuse already-downloaded models without duplicating storage.
-#'
-#' To find GGUF model files on your computer, see the
-#' [ggruf](https://github.com/frankiethull/ggruf) package, a set of pure R
-#' helpers for llama.cpp: `ggruf::find_gguf_models()` lists local GGUF files,
-#' and `ggruf::server_start()` can start a llama.cpp server for you.
+#' The server names the model after its file path unless you set `--alias`.
+#' The [ggruf](https://github.com/frankiethull/ggruf) package can find GGUF
+#' files on your computer and start the server from R.
 #'
 #' Built on top of [chat_openai_compatible()].
 #'
 #' ## Known limitations
 #'
-#' * Tool calling support depends on the specific model's capabilities
-#' * Only one model can be loaded at a time (unless using multiple server instances)
+#' * Tool calling support depends on the model.
+#' * The server loads one model at a time.
 #'
 #' @inheritParams chat_openai
 #' @param model The model to use for the chat. If `NULL` (the default), uses
@@ -35,7 +35,7 @@
 #'   and in most cases you do not need to provide `credentials`.
 #'
 #'   However, if you're accessing a llama.cpp instance hosted behind a reverse
-#'   proxy or secured endpoint that enforces bearer‐token authentication, you
+#'   proxy or secured endpoint that enforces bearer-token authentication, you
 #'   can set the `LLAMACPP_API_KEY` environment variable or provide a callback
 #'   function to `credentials`.
 #' @param params Common model parameters, usually created by [params()].
@@ -44,19 +44,8 @@
 #' @export
 #' @examples
 #' \dontrun{
-#' # Start llama.cpp server first:
-#' # ./llama-server -m /path/to/model.gguf
-#'
-#' # Auto-detect loaded model
 #' chat <- chat_llamacpp()
 #' chat$chat("Tell me three jokes about statisticians")
-#'
-#' # Or specify model name explicitly
-#' chat <- chat_llamacpp(model = "llama-3.2-3b")
-#'
-#' # Use an Ollama model with llama.cpp
-#' # (find local GGUF files with ggruf::find_gguf_models())
-#' # ./llama-server -m ~/.ollama/models/blobs/sha256-abc123...
 #' }
 chat_llamacpp <- function(
   system_prompt = NULL,

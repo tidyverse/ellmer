@@ -51,7 +51,7 @@ Note this only affects the \code{chat()} method.}
 and in most cases you do not need to provide \code{credentials}.
 
 However, if you're accessing a llama.cpp instance hosted behind a reverse
-proxy or secured endpoint that enforces bearer‐token authentication, you
+proxy or secured endpoint that enforces bearer-token authentication, you
 can set the \code{LLAMACPP_API_KEY} environment variable or provide a callback
 function to \code{credentials}.}
 
@@ -62,45 +62,31 @@ to every chat API call.}
 A \link{Chat} object.
 }
 \description{
+\ifelse{html}{\figure{support-community.svg}{options: alt='[Community supported provider]'}}{\strong{[Community supported provider]}}
+
 To use \code{chat_llamacpp()} first download and install
-\href{https://github.com/ggerganov/llama.cpp}{llama.cpp}. Then start the server
+\href{https://github.com/ggml-org/llama.cpp}{llama.cpp}. Then start the server
 with a GGUF model file:
 
-\if{html}{\out{<div class="sourceCode bash">}}\preformatted{./llama-server -m /path/to/model.gguf
+\if{html}{\out{<div class="sourceCode bash">}}\preformatted{llama-server -m /path/to/model.gguf --alias my-model
 }\if{html}{\out{</div>}}
 
-llama.cpp can load GGUF files directly, including models from your local
-Ollama installation (typically in \verb{~/.ollama/models/blobs/}), allowing you
-to reuse already-downloaded models without duplicating storage.
-
-To find GGUF model files on your computer, see the
-\href{https://github.com/frankiethull/ggruf}{ggruf} package, a set of pure R
-helpers for llama.cpp: \code{ggruf::find_gguf_models()} lists local GGUF files,
-and \code{ggruf::server_start()} can start a llama.cpp server for you.
+The server names the model after its file path unless you set \code{--alias}.
+The \href{https://github.com/frankiethull/ggruf}{ggruf} package can find GGUF
+files on your computer and start the server from R.
 
 Built on top of \code{\link[=chat_openai_compatible]{chat_openai_compatible()}}.
 \subsection{Known limitations}{
 \itemize{
-\item Tool calling support depends on the specific model's capabilities
-\item Only one model can be loaded at a time (unless using multiple server instances)
+\item Tool calling support depends on the model.
+\item The server loads one model at a time.
 }
 }
 }
 \examples{
 \dontrun{
-# Start llama.cpp server first:
-# ./llama-server -m /path/to/model.gguf
-
-# Auto-detect loaded model
 chat <- chat_llamacpp()
 chat$chat("Tell me three jokes about statisticians")
-
-# Or specify model name explicitly
-chat <- chat_llamacpp(model = "llama-3.2-3b")
-
-# Use an Ollama model with llama.cpp
-# (find local GGUF files with ggruf::find_gguf_models())
-# ./llama-server -m ~/.ollama/models/blobs/sha256-abc123...
 }
 }
 \seealso{
