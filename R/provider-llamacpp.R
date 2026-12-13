@@ -95,7 +95,7 @@ chat_llamacpp <- function(
   echo <- check_echo(echo)
 
   provider <- ProviderLlamaCpp(
-    name = "LlamaCpp",
+    name = "llama.cpp",
     base_url = file.path(base_url, "v1"),
     credentials = credentials,
     extra_headers = api_headers
@@ -169,49 +169,26 @@ models_llamacpp <- function(
   base_url = Sys.getenv("LLAMACPP_BASE_URL", "http://localhost:8080"),
   credentials = NULL
 ) {
-  credentials <- as_credentials(
-    "models_llamacpp",
-    function() Sys.getenv("LLAMACPP_API_KEY", ""),
-    credentials = credentials
+  provider <- ProviderLlamaCpp(
+    name = "llama.cpp",
+    base_url = file.path(base_url, "v1"),
+    credentials = llamacpp_credentials(credentials)
   )
 
-  # llama.cpp exposes an OpenAI-compatible /v1/models endpoint
-  req <- request(base_url)
-  req <- ellmer_req_credentials(req, credentials(), "Authorization")
-  req <- req_url_path_append(req, "v1/models")
+  models_list(provider)
+}
 
-  resp <- tryCatch(
-    req_perform(req),
-    error = function(e) {
-      cli::cli_abort(c(
-        "Failed to connect to llama.cpp server at {.val {base_url}}.",
-        i = "Make sure the server is running.",
-        x = conditionMessage(e)
-      ))
-    }
-  )
-
-  json <- resp_body_json(resp)
-
-  if (length(json$data) == 0) {
-    return(data.frame(
-      id = character(0),
-      created_at = as.POSIXct(character(0)),
-      owned_by = character(0),
-      stringsAsFactors = FALSE
-    ))
-  }
-
-  models_data <- json$data
+method(models_list, ProviderLlamaCpp) <- function(provider) {
+  req <- base_request(provider)
+  req <- req_url_path_append(req, "/models")
+  json <- resp_body_json(req_perform(req))
 
   data.frame(
-    id = map_chr(models_data, function(x) x$id %||% "unknown"),
-    created_at = as.POSIXct(
-      map_dbl(models_data, function(x) x$created %||% 0),
-      origin = "1970-01-01"
-    ),
-    owned_by = map_chr(models_data, function(x) x$owned_by %||% "llamacpp"),
-    stringsAsFactors = FALSE
+    id = map_chr(json$data, "[[", "id"),
+    max_context_length = map_int(
+      json$data,
+      \(model) as.integer(model$meta$n_ctx %||% NA)
+    )
   )
 }
 
