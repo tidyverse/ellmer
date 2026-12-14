@@ -49,6 +49,12 @@
   `base_url` and `AWS_ENDPOINT_URL_BEDROCK_MANTLE`, the same as chat
   requests ([@karawoo](https://github.com/karawoo),
   [\#1205](https://github.com/tidyverse/ellmer/issues/1205)).
+- [`parallel_chat_structured()`](https://ellmer.tidyverse.org/dev/reference/parallel_chat.md)
+  and
+  [`batch_chat_structured()`](https://ellmer.tidyverse.org/dev/reference/batch_chat.md)
+  now record truncated, filtered, and unparseable responses in `.error`
+  ([@kbenoit](https://github.com/kbenoit),
+  [\#1126](https://github.com/tidyverse/ellmer/issues/1126)).
 
 ## ellmer 0.5.2
 

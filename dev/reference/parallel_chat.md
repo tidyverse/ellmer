@@ -122,8 +122,9 @@ prompt. Requests that weren't successful get an `NA`.
 For `parallel_chat_structured()`, a single structured data object with
 one element for each prompt. Typically, when `type` is an object, this
 will be a tibble with one row for each prompt, and one column for each
-property. If the output is a data frame, and some requests error, an
-`.error` column will be added with the error objects.
+property. If the output is a data frame, and some requests error or
+return an incomplete or unparseable response, an `.error` column will be
+added with the error objects.
 
 ## Examples
 
