@@ -20,6 +20,8 @@ resume where you left off or call batch_chat_completed() to see if the
 results are ready to retrieve. batch_chat() will store the chat responses
 in this file, so you can either keep it around to cache the results,
 or delete it to free up disk space.
+Batch requests can use tools that are run by the provider, like
+claude_tool_web_search(), but not tools created with tool().
 This API is marked as experimental since I don't yet know how to handle
 errors in the most helpful way. Fortunately they don't seem to be common,
 but if you have ideas, please let me know!"><meta property="og:description" content="batch_chat() and batch_chat_structured() currently only work with
@@ -43,6 +45,8 @@ resume where you left off or call batch_chat_completed() to see if the
 results are ready to retrieve. batch_chat() will store the chat responses
 in this file, so you can either keep it around to cache the results,
 or delete it to free up disk space.
+Batch requests can use tools that are run by the provider, like
+claude_tool_web_search(), but not tools created with tool().
 This API is marked as experimental since I don't yet know how to handle
 errors in the most helpful way. Fortunately they don't seem to be common,
 but if you have ideas, please let me know!"><meta property="og:image" content="https://ellmer.tidyverse.org/logo.png"><meta name="robots" content="noindex"><script src="https://cdn.jsdelivr.net/gh/posit-dev/supported-by-posit/js/badge.min.js" data-max-height="43" data-light-bg="#666f76" data-light-fg="#f9f9f9"></script><!-- Privacy-friendly analytics by Plausible --><script async src="https://plausible.io/js/pa-lmXWrcHEOlmbr6pnO-yL-.js"></script><script>
@@ -127,6 +131,8 @@ resume where you left off or call <code>batch_chat_completed()</code> to see if 
 results are ready to retrieve. <code>batch_chat()</code> will store the chat responses
 in this file, so you can either keep it around to cache the results,
 or delete it to free up disk space.</p>
+<p>Batch requests can use tools that are run by the provider, like
+<code><a href="claude_tool_web_search.html">claude_tool_web_search()</a></code>, but not tools created with <code><a href="tool.html">tool()</a></code>.</p>
 <p>This API is marked as experimental since I don't yet know how to handle
 errors in the most helpful way. Fortunately they don't seem to be common,
 but if you have ideas, please let me know!</p>

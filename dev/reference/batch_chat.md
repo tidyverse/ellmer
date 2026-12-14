@@ -28,6 +28,11 @@ results are ready to retrieve. `batch_chat()` will store the chat
 responses in this file, so you can either keep it around to cache the
 results, or delete it to free up disk space.
 
+Batch requests can use tools that are run by the provider, like
+[`claude_tool_web_search()`](https://ellmer.tidyverse.org/dev/reference/claude_tool_web_search.md),
+but not tools created with
+[`tool()`](https://ellmer.tidyverse.org/dev/reference/tool.md).
+
 This API is marked as experimental since I don't yet know how to handle
 errors in the most helpful way. Fortunately they don't seem to be
 common, but if you have ideas, please let me know!

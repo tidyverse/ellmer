@@ -2,6 +2,15 @@
 
 ## ellmer (development version)
 
+- [`batch_chat()`](https://ellmer.tidyverse.org/dev/reference/batch_chat.md),
+  [`batch_chat_text()`](https://ellmer.tidyverse.org/dev/reference/batch_chat.md),
+  and
+  [`batch_chat_structured()`](https://ellmer.tidyverse.org/dev/reference/batch_chat.md)
+  now pass built-in tools to the provider, and error if the chat has
+  tools created with
+  [`tool()`](https://ellmer.tidyverse.org/dev/reference/tool.md)
+  ([@thisisnic](https://github.com/thisisnic),
+  [\#1227](https://github.com/tidyverse/ellmer/issues/1227)).
 - New `Chat$get_max_context_length()` returns the maximum context length
   of the current model, in tokens, so you can compare it with
   `$get_tokens()`. Where the provider reports it, `models_*()` functions
