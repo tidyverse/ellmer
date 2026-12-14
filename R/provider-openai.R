@@ -672,7 +672,8 @@ method(batch_submit, ProviderOpenAI) <- function(
   provider,
   model,
   conversations,
-  type = NULL
+  type = NULL,
+  tools = list()
 ) {
   path <- withr::local_tempfile()
 
@@ -684,6 +685,7 @@ method(batch_submit, ProviderOpenAI) <- function(
       model,
       stream = FALSE,
       turns = conversations[[i]],
+      tools = tools,
       type = type
     )
 

@@ -1005,7 +1005,8 @@ method(batch_submit, ProviderAnthropic) <- function(
   provider,
   model,
   conversations,
-  type = NULL
+  type = NULL,
+  tools = list()
 ) {
   req <- base_request(provider)
   req <- req_url_path_append(req, "/messages/batches")
@@ -1016,6 +1017,7 @@ method(batch_submit, ProviderAnthropic) <- function(
       model,
       stream = FALSE,
       turns = conversations[[i]],
+      tools = tools,
       type = type
     )
     list(

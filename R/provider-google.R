@@ -1309,7 +1309,8 @@ method(batch_submit, ProviderGoogleGenerateContent) <- function(
   provider,
   model,
   conversations,
-  type = NULL
+  type = NULL,
+  tools = list()
 ) {
   path <- withr::local_tempfile(fileext = ".jsonl")
 
@@ -1319,6 +1320,7 @@ method(batch_submit, ProviderGoogleGenerateContent) <- function(
       model,
       stream = FALSE,
       turns = conversations[[i]],
+      tools = tools,
       type = type
     )
 

@@ -493,7 +493,7 @@ method(has_batch_support, Provider) <- function(provider) {
 batch_submit <- new_generic(
   "batch_submit",
   "provider",
-  function(provider, model, conversations, type = NULL) {
+  function(provider, model, conversations, type = NULL, tools = list()) {
     S7_dispatch()
   }
 )

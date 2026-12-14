@@ -176,6 +176,7 @@
     "provider": "6127e196315ae6a7b258339a72c5ccda",
     "model": "16e23c855497931dae45b73b09b4f914",
     "prompts": "ec58117fcf69ea639e59250f914cca8f",
-    "user_turns": "5c3ea26a1e046a3d3f5a574bf143ebd2"
+    "user_turns": "5c3ea26a1e046a3d3f5a574bf143ebd2",
+    "tools": "b8610210c8823cd6748cd246b51f315d"
   }
 }
