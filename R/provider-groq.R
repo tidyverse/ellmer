@@ -204,9 +204,20 @@ method(batch_result_turn, ProviderGroq) <- function(
   result,
   has_type = FALSE
 ) {
-  if (!is.null(result) && result$status_code == 200L && !is.null(result$body)) {
+  if (
+    !is.null(result) &&
+      identical(as.integer(result$status_code), 200L) &&
+      !is.null(result$body)
+  ) {
     value_turn(provider, model, result$body, has_type = has_type)
   } else {
-    NULL
+    status <- result$status_code
+    detail <- result$body$error$message
+    msg <- if (!is.null(detail) && nzchar(detail)) {
+      paste0("HTTP ", status %||% "unknown", ": ", detail)
+    } else {
+      paste0("Batch request failed with HTTP ", status %||% "unknown", ".")
+    }
+    batch_result_error(msg, status_code = status, response = result)
   }
 }
