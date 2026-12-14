@@ -710,9 +710,16 @@ method(batch_submit, ProviderGoogleInteractions) <- function(
   provider,
   model,
   conversations,
-  type = NULL
+  type = NULL,
+  tools = list()
 ) {
-  batch_submit(as_generate_content(provider), model, conversations, type)
+  batch_submit(
+    as_generate_content(provider),
+    model,
+    conversations,
+    type = type,
+    tools = tools
+  )
 }
 
 method(batch_result_turn, ProviderGoogleInteractions) <- function(

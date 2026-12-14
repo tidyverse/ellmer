@@ -99,6 +99,9 @@ results are ready to retrieve. \code{batch_chat()} will store the chat responses
 in this file, so you can either keep it around to cache the results,
 or delete it to free up disk space.
 
+Batch requests can use tools that are run by the provider, like
+\code{\link[=claude_tool_web_search]{claude_tool_web_search()}}, but not tools created with \code{\link[=tool]{tool()}}.
+
 This API is marked as experimental since I don't yet know how to handle
 errors in the most helpful way. Fortunately they don't seem to be common,
 but if you have ideas, please let me know!

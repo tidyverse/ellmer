@@ -26,6 +26,16 @@
       Warning in `batch_chat()`:
       ! prompts and user_turns don't match stored values.
 
+# errors if chat has tools that aren't built-in
+
+    Code
+      batch_chat(chat, list("a"), path)
+    Condition
+      Error in `batch_chat()`:
+      ! Batch requests only support built-in tools.
+      x `chat` has tool "one" registered.
+      i Remove all tools with `chat$set_tools(list())`.
+
 # informative error for bad inputs
 
     Code

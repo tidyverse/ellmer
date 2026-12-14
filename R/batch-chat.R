@@ -24,6 +24,9 @@
 #' in this file, so you can either keep it around to cache the results,
 #' or delete it to free up disk space.
 #'
+#' Batch requests can use tools that are run by the provider, like
+#' [claude_tool_web_search()], but not tools created with [tool()].
+#'
 #' This API is marked as experimental since I don't yet know how to handle
 #' errors in the most helpful way. Fortunately they don't seem to be common,
 #' but if you have ideas, please let me know!
@@ -223,6 +226,7 @@ BatchJob <- R6::R6Class(
       self$provider <- chat$get_provider()
       self$model <- chat$get_model_object()
       check_has_batch_support(self$provider, call = call)
+      check_batch_tools(chat$get_tools(), call = call)
 
       user_turns <- as_user_turns(prompts, call = call)
       check_string(path, allow_empty = FALSE, call = call)
@@ -296,7 +300,8 @@ BatchJob <- R6::R6Class(
         self$provider,
         self$model,
         conversations,
-        type = self$type
+        type = self$type,
+        tools = self$chat$get_tools()
       )
       self$stage <- "waiting"
       self$save_state()
@@ -371,22 +376,34 @@ BatchJob <- R6::R6Class(
 
     compute_hash = function() {
       # TODO: replace with JSON serialization when available
-      list(
-        provider = hash(provider_hash(self$provider)),
-        model = hash(model_hash(self$model)),
-        prompts = hash(lapply(self$user_turns, format)),
-        user_turns = hash(lapply(self$chat$get_turns(TRUE), format))
+      tools <- self$chat$get_tools()
+      c(
+        list(
+          provider = hash(provider_hash(self$provider)),
+          model = hash(model_hash(self$model)),
+          prompts = hash(lapply(self$user_turns, format)),
+          user_turns = hash(lapply(self$chat$get_turns(TRUE), format))
+        ),
+        # Only hashed when present, so that files saved before tools were
+        # passed to the provider still match
+        if (length(tools) > 0) {
+          list(tools = hash(lapply(unname(tools), \(tool) tool@json)))
+        }
       )
     },
 
     check_hash = function(old_hash, call = caller_env()) {
       new_hash <- self$compute_hash()
-      same <- map2_lgl(old_hash, new_hash, `==`)
+      # Compare by name, since `tools` is only present when tools are registered
+      fields <- union(names(old_hash), names(new_hash))
+      same <- map_lgl(fields, \(field) {
+        identical(old_hash[[field]], new_hash[[field]])
+      })
 
       if (all(same)) {
         return(invisible())
       }
-      differences <- names(new_hash)[!same]
+      differences <- fields[!same]
 
       if (self$ignore_hash) {
         cli::cli_warn(
@@ -427,6 +444,24 @@ check_has_batch_support <- function(provider, call = caller_env()) {
 
   cli::cli_abort(
     "Batch requests are not currently supported by this provider.",
+    call = call
+  )
+}
+
+# Batch requests are a single round trip, so there's no opportunity to run a
+# tool in R and send back the result. Built-in tools are run by the provider.
+check_batch_tools <- function(tools, call = caller_env()) {
+  is_builtin <- map_lgl(tools, \(tool) S7_inherits(tool, ToolBuiltIn))
+  if (all(is_builtin)) {
+    return(invisible())
+  }
+
+  cli::cli_abort(
+    c(
+      "Batch requests only support built-in tools.",
+      x = "{.arg chat} has tool{?s} {.val {names(tools)[!is_builtin]}} registered.",
+      i = "Remove all tools with {.code chat$set_tools(list())}."
+    ),
     call = call
   )
 }

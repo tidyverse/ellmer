@@ -197,3 +197,26 @@ test_that("informative error for bad inputs", {
     batch_chat(chat_openai, list("a"), path = "x", wait = 1)
   })
 })
+
+test_that("built-in tools are passed to batch_submit()", {
+  submitted <- NULL
+  local_mocked_bindings(
+    batch_submit = function(..., tools = list()) {
+      submitted <<- tools
+      list(id = "123")
+    }
+  )
+
+  chat <- chat_openai_test()
+  chat$register_tool(openai_tool_web_search())
+  job <- BatchJob$new(chat, list("What's your name"), withr::local_tempfile())
+  job$submit()
+  expect_equal(submitted, chat$get_tools())
+})
+
+test_that("errors if chat has tools that aren't built-in", {
+  chat <- chat_openai_test()
+  chat$register_tool(tool(\() 1, "Returns one", name = "one"))
+  path <- withr::local_tempfile()
+  expect_snapshot(batch_chat(chat, list("a"), path), error = TRUE)
+})
