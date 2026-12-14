@@ -376,34 +376,23 @@ BatchJob <- R6::R6Class(
 
     compute_hash = function() {
       # TODO: replace with JSON serialization when available
-      tools <- self$chat$get_tools()
-      c(
-        list(
-          provider = hash(provider_hash(self$provider)),
-          model = hash(model_hash(self$model)),
-          prompts = hash(lapply(self$user_turns, format)),
-          user_turns = hash(lapply(self$chat$get_turns(TRUE), format))
-        ),
-        # Only hashed when present, so that files saved before tools were
-        # passed to the provider still match
-        if (length(tools) > 0) {
-          list(tools = hash(lapply(unname(tools), \(tool) tool@json)))
-        }
+      list(
+        provider = hash(provider_hash(self$provider)),
+        model = hash(model_hash(self$model)),
+        prompts = hash(lapply(self$user_turns, format)),
+        user_turns = hash(lapply(self$chat$get_turns(TRUE), format)),
+        tools = hash(lapply(unname(self$chat$get_tools()), \(tool) tool@json))
       )
     },
 
     check_hash = function(old_hash, call = caller_env()) {
       new_hash <- self$compute_hash()
-      # Compare by name, since `tools` is only present when tools are registered
-      fields <- union(names(old_hash), names(new_hash))
-      same <- map_lgl(fields, \(field) {
-        identical(old_hash[[field]], new_hash[[field]])
-      })
+      same <- map2_lgl(old_hash, new_hash, `==`)
 
       if (all(same)) {
         return(invisible())
       }
-      differences <- fields[!same]
+      differences <- names(new_hash)[!same]
 
       if (self$ignore_hash) {
         cli::cli_warn(
@@ -448,8 +437,7 @@ check_has_batch_support <- function(provider, call = caller_env()) {
   )
 }
 
-# Batch requests are a single round trip, so there's no opportunity to run a
-# tool in R and send back the result. Built-in tools are run by the provider.
+# Batches are a single round trip, so tools can't be run in R
 check_batch_tools <- function(tools, call = caller_env()) {
   is_builtin <- map_lgl(tools, \(tool) S7_inherits(tool, ToolBuiltIn))
   if (all(is_builtin)) {

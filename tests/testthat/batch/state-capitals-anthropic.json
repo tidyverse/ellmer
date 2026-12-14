@@ -170,6 +170,7 @@
     "provider": "c3a86702644fdfd4cc90daa0d89a9536",
     "model": "e746dfee4cb9daa48780d7ede9a4a02f",
     "prompts": "ec58117fcf69ea639e59250f914cca8f",
-    "user_turns": "aa79921aa98b52d347878744c498de74"
+    "user_turns": "aa79921aa98b52d347878744c498de74",
+    "tools": "b8610210c8823cd6748cd246b51f315d"
   }
 }

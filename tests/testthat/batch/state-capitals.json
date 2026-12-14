@@ -438,6 +438,7 @@
     "provider": "1d2bc960cd8a897857b04f5de08a78e6",
     "model": "a8df4cb1a24eb085b4928ff3714d4856",
     "prompts": "ec58117fcf69ea639e59250f914cca8f",
-    "user_turns": "19d0c96402bfe029f0ae46c5dfee4701"
+    "user_turns": "19d0c96402bfe029f0ae46c5dfee4701",
+    "tools": "b8610210c8823cd6748cd246b51f315d"
   }
 }
