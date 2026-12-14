@@ -272,6 +272,25 @@ test_that("value_turn handles NULL service_tier gracefully", {
   expect_no_error(value_turn(provider, test_model(), result))
 })
 
+test_that("value_turn() doesn't parse truncated JSON (#1126)", {
+  provider <- chat_openai(credentials = \() "key")$get_provider()
+
+  result <- list(
+    status = "incomplete",
+    incomplete_details = list(reason = "max_output_tokens"),
+    output = list(
+      list(
+        type = "message",
+        content = list(list(type = "output_text", text = '{"x": '))
+      )
+    )
+  )
+
+  turn <- value_turn(provider, test_model(), result, has_type = TRUE)
+  expect_equal(turn@contents[[1]]@string, '{"x": ')
+  expect_equal(turn@finish_reason, "max_tokens")
+})
+
 test_that("value_turn() keeps OpenAI citation metadata without grounded_span", {
   provider <- chat_openai(credentials = \() "key")$get_provider()
   annotation <- list(

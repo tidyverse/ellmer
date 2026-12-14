@@ -361,7 +361,7 @@ method(value_turn, ProviderOpenAI) <- function(
           return(list())
         }
         if (has_type) {
-          list(ContentJson(jsonlite::parse_json(content$text)))
+          list(ContentJson(string = content$text))
         } else {
           c(
             list(ContentText(content$text)),
