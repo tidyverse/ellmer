@@ -19,6 +19,7 @@
 #'
 #'   For backward compatibility, the `PORTKEY_VIRTUAL_KEY` env var is still used
 #'   if the model doesn't include a provider.
+#' @param base_url The base URL to the API endpoint.
 #' @export
 #' @inheritParams chat_openai
 #' @inheritParams chat_openai_compatible

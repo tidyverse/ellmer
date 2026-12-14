@@ -40,6 +40,7 @@
 #' * Tool calling generally seems quite weak, at least with the models I have
 #'   tried it with.
 #'
+#' @param base_url The base URL to the API endpoint.
 #' @inheritParams chat_openai
 #' @param model `r param_model(NULL, "ollama")`
 #' @param api_key `r lifecycle::badge("deprecated")` Use `credentials` instead.

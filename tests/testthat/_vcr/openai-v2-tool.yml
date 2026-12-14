@@ -5,68 +5,71 @@ http_interactions:
     body:
       string: '{"input":[{"type":"message","role":"system","content":[{"type":"input_text","text":"Always
         use a tool to answer. Reply with ''It is ____.''."}]},{"type":"message","role":"user","content":[{"type":"input_text","text":"What''s
-        the current date in Y-M-D format?"}]}],"include":["reasoning.encrypted_content"],"model":"gpt-5.4-nano","temperature":0,"stream":false,"tools":[{"type":"function","name":"current_date","description":"Return
+        the current date in YYYY-MM-DD format?"}]}],"include":["reasoning.encrypted_content"],"model":"gpt-5.4-nano","temperature":0,"stream":false,"tools":[{"type":"function","name":"current_date","description":"Return
         the current date","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}},{"type":"function","name":"current_month","description":"Return
         the full name of the current month","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}}],"store":false,"service_tier":"auto"}'
   response:
     status: 200
     headers:
       access-control-expose-headers:
-      - X-Request-ID
+      - X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason
       - CF-Ray
       - CF-Ray
       alt-svc: h3=":443"; ma=86400
       cf-cache-status: DYNAMIC
-      cf-ray: a463e83adeb91ddf-LHR
+      cf-ray: a62967f18cbd26c6-LHR
       content-encoding: br
       content-type: application/json
-      date: Tue, 06 Oct 2026 10:15:50 GMT
+      date: Mon, 30 Nov 2026 11:10:34 GMT
       openai-organization: user-k8m6yzpx9oqbrzisf5xeeeap
-      openai-processing-ms: '460'
+      openai-processing-ms: '1856'
       openai-project: proj_1zyW3RxIpA38KxiYN69dBj4g
       openai-version: '2020-10-01'
       server: cloudflare
-      set-cookie: __cf_bm=vQCfPYm7agOc_yvwzQaGvm6VnRrkXJGv5P8sbmoMlTA-1791281750.2176588-1.0.1.1-hdqchFLSO7YPQOoxcrVSA6itWfojBVw.P_UrO4aYm_QPld08BIR3xvSo7gAE9iHMhfEDp8l_5.Yt0umB8ICUJ1L3QiCUNB8Xi.lg0sweTuwKbWITaJQa6e1Pa4BlAvRm;
-        HttpOnly; SameSite=None; Secure; Path=/; Domain=api.openai.com; Expires=Tue,
-        06 Oct 2026 10:45:50 GMT
+      set-cookie: __cf_bm=tIpLT6a47YbwY55_yszE3lvrEqGek9pCC9AIc3DzHoM-1796037030.646196-1.0.1.1-JopsvvASIecaXOH4y0vnSuLgBU3c3UXixYrYMDkdSaklxerMkZM6VvJbDaFWwSrvt_Q6eOoI3hlU2ZMR89cWvPDxbuFbZSDu9fu1H3.JcOmY8vROUsQBCDfa0tUQihN6;
+        HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com;
+        Expires=Mon, 30 Nov 2026 11:40:34 GMT
       strict-transport-security: max-age=31536000; includeSubDomains; preload
       x-content-type-options: nosniff
-      x-ratelimit-limit-requests: '500'
-      x-ratelimit-limit-tokens: '200000'
-      x-ratelimit-remaining-requests: '498'
-      x-ratelimit-remaining-tokens: '200000'
-      x-ratelimit-reset-requests: 240ms
+      x-ratelimit-limit-requests: '5000'
+      x-ratelimit-limit-tokens: '2000000'
+      x-ratelimit-remaining-requests: '4999'
+      x-ratelimit-remaining-tokens: '2000000'
+      x-ratelimit-reset-requests: 12ms
       x-ratelimit-reset-tokens: 0s
-      x-request-id: req_103d5f0011e244b49ab3a2eeb180ef4b
+      x-request-id: req_e822f81012424659983c8a25b1216f32
     body:
       string: |-
         {
-          "id": "resp_0e9f6b39767db96b016ac4ca56530487d287ba8de6ef7b843a",
-          "object": "response",
-          "created_at": 1791281750,
-          "status": "completed",
           "access_programs": null,
           "background": false,
           "billing": {
             "payer": "developer"
           },
-          "completed_at": 1791281750,
+          "completed_at": 1796037034,
+          "created_at": 1796037032,
           "error": null,
           "frequency_penalty": 0.0,
+          "id": "resp_0b636bbca1a1ced2016b0d59a8462887d29fe881f2247209a6",
+          "image": {
+            "context_compression": "disabled"
+          },
           "incomplete_details": null,
+          "input_transformations": [],
           "instructions": null,
           "max_output_tokens": null,
           "max_tool_calls": null,
           "model": "gpt-5.4-nano-2026-03-17",
           "moderation": null,
+          "object": "response",
           "output": [
             {
-              "id": "fc_0e9f6b39767db96b016ac4ca56ae3487d286ac521cf8f9004a",
-              "type": "function_call",
-              "status": "completed",
               "arguments": "{}",
-              "call_id": "call_vY6Y4zd1yrZNzqhnbqopYRaQ",
-              "name": "current_date"
+              "call_id": "call_aa26197339684e8ba0e2f80c960d783e",
+              "id": "fc_0b636bbca1a1ced2016b0d59a9fdd087d2a96e5be89433e8d5",
+              "name": "current_date",
+              "status": "completed",
+              "type": "function_call"
             }
           ],
           "parallel_tool_calls": true,
@@ -82,6 +85,7 @@ http_interactions:
           },
           "safety_identifier": null,
           "service_tier": "default",
+          "status": "completed",
           "store": false,
           "temperature": 0.0,
           "text": {
@@ -111,32 +115,32 @@ http_interactions:
           },
           "tools": [
             {
-              "type": "function",
               "description": "Return the current date",
               "name": "current_date",
               "output_schema": null,
               "parameters": {
-                "type": "object",
+                "additionalProperties": false,
                 "description": "",
                 "properties": {},
                 "required": [],
-                "additionalProperties": false
+                "type": "object"
               },
-              "strict": true
+              "strict": true,
+              "type": "function"
             },
             {
-              "type": "function",
               "description": "Return the full name of the current month",
               "name": "current_month",
               "output_schema": null,
               "parameters": {
-                "type": "object",
+                "additionalProperties": false,
                 "description": "",
                 "properties": {},
                 "required": [],
-                "additionalProperties": false
+                "type": "object"
               },
-              "strict": true
+              "strict": true,
+              "type": "function"
             }
           ],
           "top_logprobs": 0,
@@ -146,6 +150,10 @@ http_interactions:
             "input_tokens": 81,
             "input_tokens_details": {
               "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
               "cached_tokens": 0
             },
             "output_tokens": 14,
@@ -157,82 +165,85 @@ http_interactions:
           "user": null,
           "metadata": {}
         }
-  recorded_at: 2026-10-06 10:15:50
+  recorded_at: 2026-11-30 11:10:34
 - request:
     method: POST
     uri: https://api.openai.com/v1/responses
     body:
       string: '{"input":[{"type":"message","role":"system","content":[{"type":"input_text","text":"Always
         use a tool to answer. Reply with ''It is ____.''."}]},{"type":"message","role":"user","content":[{"type":"input_text","text":"What''s
-        the current date in Y-M-D format?"}]},{"type":"function_call","call_id":"fc_0e9f6b39767db96b016ac4ca56ae3487d286ac521cf8f9004a","name":"current_date","arguments":"{}"},{"type":"function_call_output","call_id":"fc_0e9f6b39767db96b016ac4ca56ae3487d286ac521cf8f9004a","output":"2024-01-01"}],"include":["reasoning.encrypted_content"],"model":"gpt-5.4-nano","temperature":0,"stream":false,"tools":[{"type":"function","name":"current_date","description":"Return
+        the current date in YYYY-MM-DD format?"}]},{"type":"function_call","call_id":"fc_0b636bbca1a1ced2016b0d59a9fdd087d2a96e5be89433e8d5","name":"current_date","arguments":"{}"},{"type":"function_call_output","call_id":"fc_0b636bbca1a1ced2016b0d59a9fdd087d2a96e5be89433e8d5","output":"2024-01-01"}],"include":["reasoning.encrypted_content"],"model":"gpt-5.4-nano","temperature":0,"stream":false,"tools":[{"type":"function","name":"current_date","description":"Return
         the current date","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}},{"type":"function","name":"current_month","description":"Return
         the full name of the current month","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}}],"store":false,"service_tier":"auto"}'
   response:
     status: 200
     headers:
       access-control-expose-headers:
-      - X-Request-ID
+      - X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason
       - CF-Ray
       - CF-Ray
       alt-svc: h3=":443"; ma=86400
       cf-cache-status: DYNAMIC
-      cf-ray: a463e8413d441ddf-LHR
+      cf-ray: a629680b5ca326c6-LHR
       content-encoding: br
       content-type: application/json
-      date: Tue, 06 Oct 2026 10:15:52 GMT
+      date: Mon, 30 Nov 2026 11:10:35 GMT
       openai-organization: user-k8m6yzpx9oqbrzisf5xeeeap
-      openai-processing-ms: '677'
+      openai-processing-ms: '798'
       openai-project: proj_1zyW3RxIpA38KxiYN69dBj4g
       openai-version: '2020-10-01'
       server: cloudflare
-      set-cookie: __cf_bm=9pq54.5Wr6DZyIM4wYJyWpgIJQOO0RXJ.2dNRxSwUZ0-1791281751.2358353-1.0.1.1-Vyy374pvwz6cdnpwQhl8ieh.Y3PW7K6pLSv9K36ILSo0ruedCjE_hPTMMbLSiZZDjFOFHcN8fPC8faqhiFJ7GwhLn0yBme4SqD.cqg2cEkOmRDj3s.pbvbJNk8hf25dA;
-        HttpOnly; SameSite=None; Secure; Path=/; Domain=api.openai.com; Expires=Tue,
-        06 Oct 2026 10:45:52 GMT
+      set-cookie: __cf_bm=VWYaQ078tJEZ1WSSL.qO2xCI5si6fdNKbr9sUwIlXpg-1796037034.7754688-1.0.1.1-PTn1HmUrYL_qpxuMZDYRvhQS7FobdwQphT8XLRaf.llUtGmTqA83pd1_LZ5IwkpDpJEDbxSr46mm0lUaTAqlmrP4keVAShOboQpscH6s.O_Vun3E2mJHMI82RrFDKqy2;
+        HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com;
+        Expires=Mon, 30 Nov 2026 11:40:35 GMT
       strict-transport-security: max-age=31536000; includeSubDomains; preload
       x-content-type-options: nosniff
-      x-ratelimit-limit-requests: '500'
-      x-ratelimit-limit-tokens: '200000'
-      x-ratelimit-remaining-requests: '499'
-      x-ratelimit-remaining-tokens: '200000'
-      x-ratelimit-reset-requests: 120ms
+      x-ratelimit-limit-requests: '5000'
+      x-ratelimit-limit-tokens: '2000000'
+      x-ratelimit-remaining-requests: '4999'
+      x-ratelimit-remaining-tokens: '2000000'
+      x-ratelimit-reset-requests: 12ms
       x-ratelimit-reset-tokens: 0s
-      x-request-id: req_55ff562094a447b1960c5503a9daca71
+      x-request-id: req_4b7716c38fb5402cbd2fb1e88cce8d6a
     body:
       string: |-
         {
-          "id": "resp_0286c6c496a5cfae016ac4ca5758c887d29d8a9f07a19096b5",
-          "object": "response",
-          "created_at": 1791281751,
-          "status": "completed",
           "access_programs": null,
           "background": false,
           "billing": {
             "payer": "developer"
           },
-          "completed_at": 1791281751,
+          "completed_at": 1796037035,
+          "created_at": 1796037034,
           "error": null,
           "frequency_penalty": 0.0,
+          "id": "resp_0607980ab69a0dc5016b0d59aada4087d2a0fe6daede0031d9",
+          "image": {
+            "context_compression": "disabled"
+          },
           "incomplete_details": null,
+          "input_transformations": [],
           "instructions": null,
           "max_output_tokens": null,
           "max_tool_calls": null,
           "model": "gpt-5.4-nano-2026-03-17",
           "moderation": null,
+          "object": "response",
           "output": [
             {
-              "id": "msg_0286c6c496a5cfae016ac4ca57b39087d28c5dfbdf85187187",
-              "type": "message",
-              "status": "completed",
               "content": [
                 {
-                  "type": "output_text",
                   "annotations": [],
                   "logprobs": [],
-                  "text": "It is 2024-01-01."
+                  "text": "It is 2024-01-01.",
+                  "type": "output_text"
                 }
               ],
+              "id": "msg_0607980ab69a0dc5016b0d59ab24a087d2badf99e8f0735531",
               "phase": "final_answer",
-              "role": "assistant"
+              "role": "assistant",
+              "status": "completed",
+              "type": "message"
             }
           ],
           "parallel_tool_calls": true,
@@ -248,6 +259,7 @@ http_interactions:
           },
           "safety_identifier": null,
           "service_tier": "default",
+          "status": "completed",
           "store": false,
           "temperature": 0.0,
           "text": {
@@ -277,32 +289,32 @@ http_interactions:
           },
           "tools": [
             {
-              "type": "function",
               "description": "Return the current date",
               "name": "current_date",
               "output_schema": null,
               "parameters": {
-                "type": "object",
+                "additionalProperties": false,
                 "description": "",
                 "properties": {},
                 "required": [],
-                "additionalProperties": false
+                "type": "object"
               },
-              "strict": true
+              "strict": true,
+              "type": "function"
             },
             {
-              "type": "function",
               "description": "Return the full name of the current month",
               "name": "current_month",
               "output_schema": null,
               "parameters": {
-                "type": "object",
+                "additionalProperties": false,
                 "description": "",
                 "properties": {},
                 "required": [],
-                "additionalProperties": false
+                "type": "object"
               },
-              "strict": true
+              "strict": true,
+              "type": "function"
             }
           ],
           "top_logprobs": 0,
@@ -312,6 +324,10 @@ http_interactions:
             "input_tokens": 112,
             "input_tokens_details": {
               "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
               "cached_tokens": 0
             },
             "output_tokens": 14,
@@ -323,14 +339,14 @@ http_interactions:
           "user": null,
           "metadata": {}
         }
-  recorded_at: 2026-10-06 10:15:52
+  recorded_at: 2026-11-30 11:10:35
 - request:
     method: POST
     uri: https://api.openai.com/v1/responses
     body:
       string: '{"input":[{"type":"message","role":"system","content":[{"type":"input_text","text":"Always
         use a tool to answer. Reply with ''It is ____.''."}]},{"type":"message","role":"user","content":[{"type":"input_text","text":"What''s
-        the current date in Y-M-D format?"}]},{"type":"function_call","call_id":"fc_0e9f6b39767db96b016ac4ca56ae3487d286ac521cf8f9004a","name":"current_date","arguments":"{}"},{"type":"function_call_output","call_id":"fc_0e9f6b39767db96b016ac4ca56ae3487d286ac521cf8f9004a","output":"2024-01-01"},{"type":"message","role":"assistant","content":[{"type":"output_text","text":"It
+        the current date in YYYY-MM-DD format?"}]},{"type":"function_call","call_id":"fc_0b636bbca1a1ced2016b0d59a9fdd087d2a96e5be89433e8d5","name":"current_date","arguments":"{}"},{"type":"function_call_output","call_id":"fc_0b636bbca1a1ced2016b0d59a9fdd087d2a96e5be89433e8d5","output":"2024-01-01"},{"type":"message","role":"assistant","content":[{"type":"output_text","text":"It
         is 2024-01-01."}]},{"type":"message","role":"user","content":[{"type":"input_text","text":"What
         month is it? Provide the full name"}]}],"include":["reasoning.encrypted_content"],"model":"gpt-5.4-nano","temperature":0,"stream":false,"tools":[{"type":"function","name":"current_date","description":"Return
         the current date","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}},{"type":"function","name":"current_month","description":"Return
@@ -339,61 +355,64 @@ http_interactions:
     status: 200
     headers:
       access-control-expose-headers:
-      - X-Request-ID
+      - X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason
       - CF-Ray
       - CF-Ray
       alt-svc: h3=":443"; ma=86400
       cf-cache-status: DYNAMIC
-      cf-ray: a463e8483f501ddf-LHR
+      cf-ray: a62968138dce26c6-LHR
       content-encoding: br
       content-type: application/json
-      date: Tue, 06 Oct 2026 10:15:53 GMT
+      date: Mon, 30 Nov 2026 11:10:36 GMT
       openai-organization: user-k8m6yzpx9oqbrzisf5xeeeap
-      openai-processing-ms: '540'
+      openai-processing-ms: '521'
       openai-project: proj_1zyW3RxIpA38KxiYN69dBj4g
       openai-version: '2020-10-01'
       server: cloudflare
-      set-cookie: __cf_bm=wAmAWB_DHrPEAE3Bw4u2b9MOOxSQVAigz.DZBUC4V4k-1791281752.353221-1.0.1.1-FMkNIPUNWWR3zwNWZHZniVgcrzT.x0p.w6qIJa8LJWghpY7BxtFf2WxYmAio1vF51_MGQqld19_iUBqzUrxkOsVS.3KVcK4pSP4jfnbc0I3hNiCcla5pXdionjWSIhRr;
-        HttpOnly; SameSite=None; Secure; Path=/; Domain=api.openai.com; Expires=Tue,
-        06 Oct 2026 10:45:53 GMT
+      set-cookie: __cf_bm=_O1sCm3GIBxxPJq3c3B8wWEHVqTa0sxgKrrMrWsJsG8-1796037036.0896733-1.0.1.1-AF4amIBEaJaCuEBt8.0ijAKNNHUpe_UvF1FoKEhFbL.PoNjtCowE_q75zzJMdMjw18F1S3o1svFTU3V_.z_uDsyjbYSp_i06YweRUgrfLXYQBCWDATsQGO.kmVbwZtGJ;
+        HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com;
+        Expires=Mon, 30 Nov 2026 11:40:36 GMT
       strict-transport-security: max-age=31536000; includeSubDomains; preload
       x-content-type-options: nosniff
-      x-ratelimit-limit-requests: '500'
-      x-ratelimit-limit-tokens: '200000'
-      x-ratelimit-remaining-requests: '498'
-      x-ratelimit-remaining-tokens: '200000'
-      x-ratelimit-reset-requests: 240ms
+      x-ratelimit-limit-requests: '5000'
+      x-ratelimit-limit-tokens: '2000000'
+      x-ratelimit-remaining-requests: '4999'
+      x-ratelimit-remaining-tokens: '2000000'
+      x-ratelimit-reset-requests: 12ms
       x-ratelimit-reset-tokens: 0s
-      x-request-id: req_6079b94ce9c44bab83cce20acdc6d7d6
+      x-request-id: req_87f9cc7710184a11aa0fa6a4e9757f5c
     body:
       string: |-
         {
-          "id": "resp_05d7de57cf36afe8016ac4ca58781c87d2af303c40c612bea9",
-          "object": "response",
-          "created_at": 1791281752,
-          "status": "completed",
           "access_programs": null,
           "background": false,
           "billing": {
             "payer": "developer"
           },
-          "completed_at": 1791281752,
+          "completed_at": 1796037036,
+          "created_at": 1796037036,
           "error": null,
           "frequency_penalty": 0.0,
+          "id": "resp_08fc17509b66ad05016b0d59ac2c9487d293cbf6d42b8c2b91",
+          "image": {
+            "context_compression": "disabled"
+          },
           "incomplete_details": null,
+          "input_transformations": [],
           "instructions": null,
           "max_output_tokens": null,
           "max_tool_calls": null,
           "model": "gpt-5.4-nano-2026-03-17",
           "moderation": null,
+          "object": "response",
           "output": [
             {
-              "id": "fc_05d7de57cf36afe8016ac4ca58e72487d2b914484108af214f",
-              "type": "function_call",
-              "status": "completed",
               "arguments": "{}",
-              "call_id": "call_Ugy8o4p7qaQui0H0BLYc15jD",
-              "name": "current_month"
+              "call_id": "call_1e398c57ba4743b5ba10dbadcc1f417e",
+              "id": "fc_08fc17509b66ad05016b0d59ac928887d28d6b1a258ed7de12",
+              "name": "current_month",
+              "status": "completed",
+              "type": "function_call"
             }
           ],
           "parallel_tool_calls": true,
@@ -409,6 +428,7 @@ http_interactions:
           },
           "safety_identifier": null,
           "service_tier": "default",
+          "status": "completed",
           "store": false,
           "temperature": 0.0,
           "text": {
@@ -438,32 +458,32 @@ http_interactions:
           },
           "tools": [
             {
-              "type": "function",
               "description": "Return the current date",
               "name": "current_date",
               "output_schema": null,
               "parameters": {
-                "type": "object",
+                "additionalProperties": false,
                 "description": "",
                 "properties": {},
                 "required": [],
-                "additionalProperties": false
+                "type": "object"
               },
-              "strict": true
+              "strict": true,
+              "type": "function"
             },
             {
-              "type": "function",
               "description": "Return the full name of the current month",
               "name": "current_month",
               "output_schema": null,
               "parameters": {
-                "type": "object",
+                "additionalProperties": false,
                 "description": "",
                 "properties": {},
                 "required": [],
-                "additionalProperties": false
+                "type": "object"
               },
-              "strict": true
+              "strict": true,
+              "type": "function"
             }
           ],
           "top_logprobs": 0,
@@ -473,6 +493,10 @@ http_interactions:
             "input_tokens": 141,
             "input_tokens_details": {
               "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
               "cached_tokens": 0
             },
             "output_tokens": 14,
@@ -484,84 +508,87 @@ http_interactions:
           "user": null,
           "metadata": {}
         }
-  recorded_at: 2026-10-06 10:15:53
+  recorded_at: 2026-11-30 11:10:36
 - request:
     method: POST
     uri: https://api.openai.com/v1/responses
     body:
       string: '{"input":[{"type":"message","role":"system","content":[{"type":"input_text","text":"Always
         use a tool to answer. Reply with ''It is ____.''."}]},{"type":"message","role":"user","content":[{"type":"input_text","text":"What''s
-        the current date in Y-M-D format?"}]},{"type":"function_call","call_id":"fc_0e9f6b39767db96b016ac4ca56ae3487d286ac521cf8f9004a","name":"current_date","arguments":"{}"},{"type":"function_call_output","call_id":"fc_0e9f6b39767db96b016ac4ca56ae3487d286ac521cf8f9004a","output":"2024-01-01"},{"type":"message","role":"assistant","content":[{"type":"output_text","text":"It
+        the current date in YYYY-MM-DD format?"}]},{"type":"function_call","call_id":"fc_0b636bbca1a1ced2016b0d59a9fdd087d2a96e5be89433e8d5","name":"current_date","arguments":"{}"},{"type":"function_call_output","call_id":"fc_0b636bbca1a1ced2016b0d59a9fdd087d2a96e5be89433e8d5","output":"2024-01-01"},{"type":"message","role":"assistant","content":[{"type":"output_text","text":"It
         is 2024-01-01."}]},{"type":"message","role":"user","content":[{"type":"input_text","text":"What
-        month is it? Provide the full name"}]},{"type":"function_call","call_id":"fc_05d7de57cf36afe8016ac4ca58e72487d2b914484108af214f","name":"current_month","arguments":"{}"},{"type":"function_call_output","call_id":"fc_05d7de57cf36afe8016ac4ca58e72487d2b914484108af214f","output":"February"}],"include":["reasoning.encrypted_content"],"model":"gpt-5.4-nano","temperature":0,"stream":false,"tools":[{"type":"function","name":"current_date","description":"Return
+        month is it? Provide the full name"}]},{"type":"function_call","call_id":"fc_08fc17509b66ad05016b0d59ac928887d28d6b1a258ed7de12","name":"current_month","arguments":"{}"},{"type":"function_call_output","call_id":"fc_08fc17509b66ad05016b0d59ac928887d28d6b1a258ed7de12","output":"February"}],"include":["reasoning.encrypted_content"],"model":"gpt-5.4-nano","temperature":0,"stream":false,"tools":[{"type":"function","name":"current_date","description":"Return
         the current date","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}},{"type":"function","name":"current_month","description":"Return
         the full name of the current month","strict":true,"parameters":{"type":"object","description":"","properties":{},"required":[],"additionalProperties":false}}],"store":false,"service_tier":"auto"}'
   response:
     status: 200
     headers:
       access-control-expose-headers:
-      - X-Request-ID
+      - X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason
       - CF-Ray
       - CF-Ray
       alt-svc: h3=":443"; ma=86400
       cf-cache-status: DYNAMIC
-      cf-ray: a463e84f29cf1ddf-LHR
+      cf-ray: a629681b985026c6-LHR
       content-encoding: br
       content-type: application/json
-      date: Tue, 06 Oct 2026 10:15:54 GMT
+      date: Mon, 30 Nov 2026 11:10:38 GMT
       openai-organization: user-k8m6yzpx9oqbrzisf5xeeeap
-      openai-processing-ms: '634'
+      openai-processing-ms: '600'
       openai-project: proj_1zyW3RxIpA38KxiYN69dBj4g
       openai-version: '2020-10-01'
       server: cloudflare
-      set-cookie: __cf_bm=SwQKE6mi6uQ9eP5EVN4L9dkepzpDL6hV6nEAfy_0I1A-1791281753.4644294-1.0.1.1-TISnKhjggiYQ1cWh3psd1CJGWEjvZE09dQBl6Z2Yy7m_9Sf8H1wE18Rzy6t.fE6r9Kk5Bc9j1gQsx.HClBB1SzxwGtZrwpVMFbv8AJfyCbejm8tjUJmkd7QtErxRfHPw;
-        HttpOnly; SameSite=None; Secure; Path=/; Domain=api.openai.com; Expires=Tue,
-        06 Oct 2026 10:45:54 GMT
+      set-cookie: __cf_bm=jLeGBRbTJ9.HNqlGd.5EivmLjY6omw24Bx3FhHWI5pg-1796037037.3782568-1.0.1.1-2NnNaxBwsnVPzzl9TdfAK.0zHKTvFWb8eUKVK.BEovhm8YNQnZCvjP4wO3VvlHVEhH40ynmqAI1ap429.BXeXNs7iTKb.gkOlVNSrls6umGFpdyeb9chLJQN1bYjEvOL;
+        HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com;
+        Expires=Mon, 30 Nov 2026 11:40:38 GMT
       strict-transport-security: max-age=31536000; includeSubDomains; preload
       x-content-type-options: nosniff
-      x-ratelimit-limit-requests: '500'
-      x-ratelimit-limit-tokens: '200000'
-      x-ratelimit-remaining-requests: '497'
-      x-ratelimit-remaining-tokens: '200000'
-      x-ratelimit-reset-requests: 360ms
+      x-ratelimit-limit-requests: '5000'
+      x-ratelimit-limit-tokens: '2000000'
+      x-ratelimit-remaining-requests: '4999'
+      x-ratelimit-remaining-tokens: '2000000'
+      x-ratelimit-reset-requests: 12ms
       x-ratelimit-reset-tokens: 0s
-      x-request-id: req_eb65b07e839d4709b01e710d95bbe9c6
+      x-request-id: req_4b75a1eaa1224755b7e2a548e13b90d2
     body:
       string: |-
         {
-          "id": "resp_0bf1f46f6b709f9b016ac4ca59927087d2965d9939653ff763",
-          "object": "response",
-          "created_at": 1791281753,
-          "status": "completed",
           "access_programs": null,
           "background": false,
           "billing": {
             "payer": "developer"
           },
-          "completed_at": 1791281754,
+          "completed_at": 1796037037,
+          "created_at": 1796037037,
           "error": null,
           "frequency_penalty": 0.0,
+          "id": "resp_0538c4472bd347b7016b0d59ad701087d2a7593df44477d9f7",
+          "image": {
+            "context_compression": "disabled"
+          },
           "incomplete_details": null,
+          "input_transformations": [],
           "instructions": null,
           "max_output_tokens": null,
           "max_tool_calls": null,
           "model": "gpt-5.4-nano-2026-03-17",
           "moderation": null,
+          "object": "response",
           "output": [
             {
-              "id": "msg_0bf1f46f6b709f9b016ac4ca5a14bc87d2ab73bee6aa4ddbe9",
-              "type": "message",
-              "status": "completed",
               "content": [
                 {
-                  "type": "output_text",
                   "annotations": [],
                   "logprobs": [],
-                  "text": "It is February."
+                  "text": "It is February.",
+                  "type": "output_text"
                 }
               ],
+              "id": "msg_0538c4472bd347b7016b0d59add00087d2a221cc959dc9874f",
               "phase": "final_answer",
-              "role": "assistant"
+              "role": "assistant",
+              "status": "completed",
+              "type": "message"
             }
           ],
           "parallel_tool_calls": true,
@@ -577,6 +604,7 @@ http_interactions:
           },
           "safety_identifier": null,
           "service_tier": "default",
+          "status": "completed",
           "store": false,
           "temperature": 0.0,
           "text": {
@@ -606,32 +634,32 @@ http_interactions:
           },
           "tools": [
             {
-              "type": "function",
               "description": "Return the current date",
               "name": "current_date",
               "output_schema": null,
               "parameters": {
-                "type": "object",
+                "additionalProperties": false,
                 "description": "",
                 "properties": {},
                 "required": [],
-                "additionalProperties": false
+                "type": "object"
               },
-              "strict": true
+              "strict": true,
+              "type": "function"
             },
             {
-              "type": "function",
               "description": "Return the full name of the current month",
               "name": "current_month",
               "output_schema": null,
               "parameters": {
-                "type": "object",
+                "additionalProperties": false,
                 "description": "",
                 "properties": {},
                 "required": [],
-                "additionalProperties": false
+                "type": "object"
               },
-              "strict": true
+              "strict": true,
+              "type": "function"
             }
           ],
           "top_logprobs": 0,
@@ -641,6 +669,10 @@ http_interactions:
             "input_tokens": 167,
             "input_tokens_details": {
               "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
               "cached_tokens": 0
             },
             "output_tokens": 8,
@@ -652,5 +684,5 @@ http_interactions:
           "user": null,
           "metadata": {}
         }
-  recorded_at: 2026-10-06 10:15:54
+  recorded_at: 2026-11-30 11:10:38
 recorded_with: VCR-vcr/2.1.0

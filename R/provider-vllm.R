@@ -13,6 +13,7 @@ NULL
 #'
 #' Uses OpenAI compatible API via `chat_openai_compatible()`.
 #'
+#' @param base_url The base URL to the API endpoint.
 #' @inheritParams chat_openai
 #' @inheritParams chat_openai_compatible
 #' @param api_key `r lifecycle::badge("deprecated")` Use `credentials` instead.

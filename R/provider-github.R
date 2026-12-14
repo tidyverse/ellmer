@@ -11,6 +11,7 @@
 #' @param credentials `r api_key_param("GITHUB_PAT")`
 #' @param model `r param_model("gpt-5")`
 #' @param params Common model parameters, usually created by [params()].
+#' @param base_url The base URL to the API endpoint.
 #' @export
 #' @inheritParams chat_openai
 #' @inherit chat_openai return

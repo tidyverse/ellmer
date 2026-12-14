@@ -66,10 +66,16 @@ A \link{Chat} object.
 Sign up at \url{https://platform.deepseek.com}.
 
 Built on top of \code{\link[=chat_openai_compatible]{chat_openai_compatible()}}.
+\subsection{Thinking}{
+
+DeepSeek models think by default. Use \code{reasoning_effort} in \code{\link[=params]{params()}} to
+control this: \code{"low"}, \code{"high"} (the default), or \code{"max"}, or \code{"none"} to
+turn thinking off. \code{"medium"} is treated as \code{"high"}.
+}
+
 \subsection{Known limitations}{
 \itemize{
-\item Structured data extraction is not supported.
-\item Images are not supported.
+\item PDFs are not supported.
 }
 }
 }
@@ -90,6 +96,7 @@ Other chatbots:
 \code{\link[=chat_google_gemini]{chat_google_gemini()}},
 \code{\link[=chat_groq]{chat_groq()}},
 \code{\link[=chat_huggingface]{chat_huggingface()}},
+\code{\link[=chat_llamacpp]{chat_llamacpp()}},
 \code{\link[=chat_lmstudio]{chat_lmstudio()}},
 \code{\link[=chat_mistral]{chat_mistral()}},
 \code{\link[=chat_ollama]{chat_ollama()}},
