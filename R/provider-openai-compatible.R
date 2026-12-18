@@ -609,6 +609,9 @@ method(as_json, list(ProviderOpenAICompatible, TypeObject)) <- function(
     out <- as_json(provider, x, ...)
     if (!x@required) {
       out$type <- c(out$type, "null")
+      if (S7_inherits(x, TypeEnum)) {
+        out$enum <- c(out$enum, list(NA_character_))
+      }
     }
     out
   })
