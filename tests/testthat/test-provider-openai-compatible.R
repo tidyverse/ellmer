@@ -294,6 +294,14 @@ test_that("as_json specialised for OpenAI", {
       additionalProperties = FALSE
     )
   )
+
+  obj <- type_object(
+    x = type_enum(c("a", "b")),
+    y = type_enum(c("a", "b"), required = FALSE)
+  )
+  json <- as_json(stub, obj)
+  expect_equal(json$properties$x$enum, list("a", "b"))
+  expect_equal(format(to_json(json$properties$y$enum)), '["a","b",null]')
 })
 
 test_that("as_json() references uploaded documents but rejects images", {
