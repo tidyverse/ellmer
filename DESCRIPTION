@@ -28,7 +28,7 @@ Imports:
     glue,
     httr2 (>= 1.2.3),
     jsonlite,
-    later (>= 1.4.0),
+    later (>= 1.4.8.9000),
     lifecycle,
     promises (>= 1.5.0),
     R6,
@@ -54,6 +54,8 @@ Suggests:
     testthat (>= 3.0.0),
     vcr (>= 2.0.0),
     withr
+Remotes:
+    r-lib/later
 VignetteBuilder:
     knitr
 Config/Needs/prices: cli, dplyr, jsonlite, jsonvalidate, stringr, tidyr,
