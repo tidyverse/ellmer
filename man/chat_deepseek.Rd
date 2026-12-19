@@ -66,15 +66,28 @@ A \link{Chat} object.
 Sign up at \url{https://platform.deepseek.com}.
 
 Built on top of \code{\link[=chat_openai_compatible]{chat_openai_compatible()}}.
-\subsection{Thinking}{
+\subsection{Thinking and sampling}{
 
-DeepSeek models think by default. Use \code{reasoning_effort} in \code{\link[=params]{params()}} to
-control this: \code{"low"}, \code{"high"} (the default), or \code{"max"}, or \code{"none"} to
-turn thinking off. \code{"medium"} is treated as \code{"high"}.
+DeepSeek models think by default. In \code{\link[=params]{params()}}, set \code{reasoning_effort}
+to \code{"low"}, \code{"high"} (the default), or \code{"max"}. Use \code{"none"} to turn thinking
+off. DeepSeek treats \code{"minimal"} as \code{"low"} and both \code{"medium"} and \code{"xhigh"}
+as \code{"high"}.
+
+DeepSeek ignores \code{temperature} in
+\href{https://api-docs.deepseek.com/guides/thinking_mode/}{thinking mode}.
+The effect of \code{top_p} depends on the model.
+\itemize{
+\item \code{deepseek-flash} uses \code{top_p} only when thinking is on and raises values
+below 0.95 to 0.95.
+\item \code{deepseek-v4-pro} uses \code{top_p} only when thinking is off.
+}
 }
 
 \subsection{Known limitations}{
 \itemize{
+\item DeepSeek no longer supports \code{frequency_penalty} or \code{presence_penalty}.
+If you set either in \code{\link[=params]{params()}}, ellmer warns and omits it from the request.
+\item \code{deepseek-flash} accepts images. \code{deepseek-v4-pro} accepts only text.
 \item PDFs are not supported.
 }
 }

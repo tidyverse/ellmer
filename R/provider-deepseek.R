@@ -10,14 +10,26 @@ NULL
 #'
 #' Built on top of [chat_openai_compatible()].
 #'
-#' ## Thinking
+#' ## Thinking and sampling
 #'
-#' DeepSeek models think by default. Use `reasoning_effort` in [params()] to
-#' control this: `"low"`, `"high"` (the default), or `"max"`, or `"none"` to
-#' turn thinking off. `"medium"` is treated as `"high"`.
+#' DeepSeek models think by default. In [params()], set `reasoning_effort`
+#' to `"low"`, `"high"` (the default), or `"max"`. Use `"none"` to turn thinking
+#' off. DeepSeek treats `"minimal"` as `"low"` and both `"medium"` and `"xhigh"`
+#' as `"high"`.
+#'
+#' DeepSeek ignores `temperature` in
+#' [thinking mode](https://api-docs.deepseek.com/guides/thinking_mode/).
+#' The effect of `top_p` depends on the model.
+#'
+#' * `deepseek-flash` uses `top_p` only when thinking is on and raises values
+#'   below 0.95 to 0.95.
+#' * `deepseek-v4-pro` uses `top_p` only when thinking is off.
 #'
 #' ## Known limitations
 #'
+#' * DeepSeek no longer supports `frequency_penalty` or `presence_penalty`.
+#'   If you set either in [params()], ellmer warns and omits it from the request.
+#' * `deepseek-flash` accepts images. `deepseek-v4-pro` accepts only text.
 #' * PDFs are not supported.
 #'
 #' @export
@@ -83,9 +95,7 @@ method(chat_params, ProviderDeepSeek) <- function(provider, params) {
   standardise_params(
     params,
     c(
-      frequency_penalty = "frequency_penalty",
       max_tokens = "max_tokens",
-      presence_penalty = "presence_penalty",
       reasoning_effort = "reasoning_effort",
       stop = "stop_sequences",
       temperature = "temperature",
