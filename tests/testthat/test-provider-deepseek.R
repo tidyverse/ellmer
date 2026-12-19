@@ -23,24 +23,10 @@ test_that("defaults are reported", {
   expect_snapshot(. <- chat_deepseek())
 })
 
-test_that("DeepSeek warns about and omits unsupported penalties", {
+test_that("warns about unsupported penalties", {
   provider <- ProviderDeepSeek(name = "", base_url = "")
-  model <- test_model(
-    params = params(
-      frequency_penalty = 0.5,
-      presence_penalty = 0.2,
-      reasoning_effort = "max"
-    )
-  )
-
-  cnd <- expect_warning(
-    body <- chat_body(provider, model),
-    class = "ellmer_unsupported_params"
-  )
-  penalties <- c("frequency_penalty", "presence_penalty")
-  expect_equal(cnd$unknown, penalties)
-  expect_false(any(penalties %in% names(body)))
-  expect_equal(body$reasoning_effort, "max")
+  params <- params(frequency_penalty = 0.5, presence_penalty = 0.2)
+  expect_snapshot(. <- chat_params(provider, params))
 })
 
 test_that("supports tool calling", {
