@@ -189,7 +189,17 @@ method(stream_merge_chunks, ProviderChatGPT) <- function(
     reason <- chunk$response$incomplete_details$reason %||% "unknown reason"
     cli::cli_abort("ChatGPT returned an incomplete response ({reason}).")
   }
-  stream_merge_chunks(super(provider, ProviderOpenAI), result, chunk)
+  # For some inputs (e.g. inline files), the final event reports usage
+  # but leaves output empty. Keep the items until completion is confirmed.
+  if (chunk$type == "response.output_item.done") {
+    result$output[[chunk$output_index + 1L]] <- chunk$item
+  } else if (chunk$type == "response.completed") {
+    if (!length(chunk$response$output)) {
+      chunk$response$output <- result$output
+    }
+    return(chunk$response)
+  }
+  result
 }
 
 method(value_turn, ProviderChatGPT) <- function(
@@ -198,7 +208,7 @@ method(value_turn, ProviderChatGPT) <- function(
   result,
   has_type = FALSE
 ) {
-  if (is.null(result)) {
+  if (!identical(result$status, "completed")) {
     cli::cli_abort("The ChatGPT stream ended before the response was complete.")
   }
 

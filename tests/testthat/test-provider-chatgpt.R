@@ -211,6 +211,38 @@ test_that("plan chats don't send requests to API-only endpoints", {
   expect_error(parallel_chat(chat, list("hi")), "parallel")
 })
 
+test_that("plan chats retain output items sent separately from completion", {
+  state <- local_chatgpt()
+  chatgpt_login()
+  path <- withr::local_tempfile(fileext = ".txt")
+  writeLines("counter = 34129", path)
+  item <- list(
+    type = "message",
+    content = list(list(type = "output_text", text = "34129"))
+  )
+  response <- list(
+    status = "completed",
+    output = list(),
+    usage = list(output_tokens = 6)
+  )
+  items <- c(
+    chatgpt_event("response.output_text.delta", delta = "34129"),
+    chatgpt_event("response.output_item.done", output_index = 0, item = item)
+  )
+  state$events <- list(
+    c(items, chatgpt_event("response.completed", response = response)),
+    items
+  )
+  chat <- chat_chatgpt(echo = "none")
+  reply <- chat$chat("What is the counter?", content_document_file(path))
+  expect_equal(as.character(reply), "34129")
+  expect_equal(chat$get_tokens()$output, 6)
+
+  # Even a finished item is insufficient if the stream drops before completion.
+  expect_error(chat$chat("Repeat that"), "ended before")
+  expect_s3_class(chat$last_turn(), "ellmer::AssistantPartialTurn")
+})
+
 test_that("a dropped stream does not produce a successful empty answer", {
   state <- local_chatgpt()
   chatgpt_login()
