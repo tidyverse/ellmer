@@ -13,6 +13,7 @@ local_chatgpt <- function(env = caller_env()) {
   state <- new.env()
   state$scope <- "offline_access resource.invoke chatgpt.tokens.use.direct"
   state$expires <- 3600
+  state$requests <- list()
   issuer <- "https://auth.openai.com"
   key <- openssl::rsa_keygen()
   public <- jsonlite::parse_json(jose::write_jwk(as.list(key)$pubkey))
@@ -100,6 +101,21 @@ local_chatgpt <- function(env = caller_env()) {
             )
           )
         },
+        "/v1/responses" = {
+          expect_equal(req_get_url(req), "https://api.openai.com/v1/responses")
+          body <- req_get_body(req)
+          expect_true(body$stream)
+          expect_false(body$store)
+          state$requests <- append(state$requests, list(body))
+          events <- state$events[[length(state$requests)]]
+          path <- withr::local_tempfile(.local_envir = env)
+          writeLines(events, path)
+          url <- paste0(
+            "file:///",
+            sub("^/", "", normalizePath(path, winslash = "/"))
+          )
+          req_perform_connection(request(url), mock = NULL)
+        },
         stop("Unexpected request")
       )
     },
@@ -107,6 +123,96 @@ local_chatgpt <- function(env = caller_env()) {
   )
   state
 }
+
+chatgpt_events <- function(output) {
+  event <- function(...) {
+    paste0("data: ", jsonlite::toJSON(list(...), auto_unbox = TRUE), "\n")
+  }
+  if (is.character(output)) {
+    delta <- event(type = "response.output_text.delta", delta = output)
+    output <- list(
+      type = "message",
+      content = list(list(type = "output_text", text = output))
+    )
+  } else {
+    delta <- NULL
+  }
+  c(
+    delta,
+    event(
+      type = "response.completed",
+      response = list(
+        status = "completed",
+        output = list(output),
+        usage = list(input_tokens = 20, output_tokens = 5)
+      )
+    )
+  )
+}
+
+test_that("plan chats replay only the current turns and registered tools", {
+  state <- local_chatgpt()
+  chatgpt_login()
+  state$events <- list(
+    chatgpt_events(list(
+      type = "function_call",
+      name = "read_source",
+      id = "fc_item",
+      call_id = "call_1",
+      arguments = "{}"
+    )),
+    chatgpt_events("-1"),
+    chatgpt_events("New answer")
+  )
+  chat <- chat("chatgpt/test-model", system_prompt = "Be brief.", echo = "none")
+  read_source <- function() "x - y"
+  chat$register_tool(tool(read_source, "Read the example."))
+  expect_equal(as.character(chat$chat("Read the code")), "-1")
+  expect_equal(chat$last_turn()@tokens[[1]], 20)
+  expect_true(is.na(chat$last_turn()@cost))
+  body <- state$requests[[2]]
+  expect_equal(body$model, "test-model")
+  expect_equal(body$instructions, "Be brief.")
+  expect_null(body$tools)
+  expect_equal(body$input[[1]]$type, "additional_tools")
+  expect_equal(body$input[[1]]$role, "developer")
+  expect_equal(body$input[[1]]$tools[[1]]$name, "read_source")
+  expect_equal(body$input[[3]]$call_id, "call_1")
+  expect_equal(body$input[[4]]$call_id, "call_1")
+  expect_equal(body$input[[4]]$output, "x - y")
+
+  chat$set_turns(list())
+  chat$set_tools(list())
+  chunks <- coro::collect(chat$stream("Next"))
+  expect_equal(chunks[[1]], "New answer")
+  expect_length(state$requests[[3]]$input, 1)
+})
+
+test_that("structured and async plan chats use streaming HTTP even when silent", {
+  state <- local_chatgpt()
+  chatgpt_login()
+  state$events <- list(chatgpt_events('{"value":5}'), chatgpt_events("ok"))
+  chat <- chat_chatgpt(
+    model = "test-model",
+    params = params(reasoning_effort = "low")
+  )
+  result <- chat$chat_structured(
+    "2+3",
+    type = type_object(value = type_integer())
+  )
+  expect_equal(result$value, 5)
+  expect_equal(state$requests[[1]]$text$format$type, "json_schema")
+  expect_equal(state$requests[[1]]$reasoning$effort, "low")
+  expect_equal(sync(chat$chat_async("Next")), "ok")
+})
+
+test_that("plan chats don't send requests to API-only endpoints", {
+  chat <- chat_chatgpt(model = "test-model")
+  expect_error(chat$file_list(), class = "not_implemented")
+  expect_error(chat$token_count("hi"), class = "not_implemented")
+  expect_error(batch_chat(chat, list("hi"), tempfile()), "Batch requests")
+  expect_error(parallel_chat(chat, list("hi")), "parallel")
+})
 
 test_that("ChatGPT registers once and signs out of the selected profile", {
   state <- local_chatgpt()

@@ -97,6 +97,17 @@ test_provider <- function(name = "", base_url = "", ...) {
 
 # Create a request------------------------------------
 
+# Some APIs stream every response, including when the caller wants
+# to collect the whole answer silently.
+requires_stream <- new_generic(
+  "requires_stream",
+  "provider",
+  function(provider) {
+    S7_dispatch()
+  }
+)
+method(requires_stream, Provider) <- function(provider) FALSE
+
 base_request <- new_generic("base_request", "provider", function(provider) {
   S7_dispatch()
 })

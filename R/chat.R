@@ -1023,6 +1023,7 @@ Chat <- R6::R6Class(
       controller = NULL,
       otel_span = NULL
     ) {
+      stream <- stream || requires_stream(private$provider)
       if (echo == "all") {
         cat_line(format(user_turn), prefix = "> ")
       }
@@ -1277,6 +1278,7 @@ Chat <- R6::R6Class(
       controller = NULL,
       otel_span = NULL
     ) {
+      stream <- stream || requires_stream(private$provider)
       if (echo == "all") {
         cat_line(format(user_turn), prefix = "> ")
       }
