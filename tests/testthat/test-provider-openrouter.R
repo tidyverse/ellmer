@@ -512,3 +512,14 @@ test_that("actual, estimated, and unknown costs aggregate in token_usage()", {
     NA_real_
   )
 })
+
+test_that("thinking_setting() uses api_args", {
+  provider <- ProviderOpenRouter(name = "", base_url = "")
+  api_args <- function(...) {
+    test_model(extra_args = list(reasoning = list(...)))
+  }
+
+  expect_equal(thinking_setting(provider, api_args(effort = "high")), TRUE)
+  expect_equal(thinking_setting(provider, api_args(effort = "none")), FALSE)
+  expect_equal(thinking_setting(provider, api_args(enabled = FALSE)), FALSE)
+})

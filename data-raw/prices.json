@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "min_ellmer_version": "0.5.0",
-  "updated_at": "2026-12-10T21:28:19Z",
+  "updated_at": "2026-12-14T15:15:25Z",
   "data": [
     {
       "provider": "AWS/Bedrock",
@@ -15700,6 +15700,22 @@
     },
     {
       "provider": "AWS/Bedrock",
+      "model": "global.openai.gpt-6.3-astra",
+      "variant": "",
+      "input": 8,
+      "output": 40,
+      "cached_input": 0.4
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "global.openai.gpt-6.3-astra",
+      "variant": "above_272k_tokens",
+      "input": 16,
+      "output": 60,
+      "cached_input": 0.8
+    },
+    {
+      "provider": "AWS/Bedrock",
       "model": "global.openai.gpt-daybreak-blue-5.6-sol",
       "variant": "",
       "input": 4,
@@ -19358,6 +19374,13 @@
     },
     {
       "provider": "AWS/Bedrock",
+      "model": "us-gov-east-1/anthropic.claude-sonnet-4-5-20250929-v1:0",
+      "variant": "batches",
+      "input": 1.8,
+      "output": 9
+    },
+    {
+      "provider": "AWS/Bedrock",
       "model": "us-gov-east-1/anthropic.claude-sonnet-5",
       "variant": "",
       "input": 2.4,
@@ -19937,6 +19960,13 @@
       "input": 3.6,
       "output": 18,
       "cached_input": 0.36
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us-gov-west-1/anthropic.claude-sonnet-4-5-20250929-v1:0",
+      "variant": "batches",
+      "input": 1.8,
+      "output": 9
     },
     {
       "provider": "AWS/Bedrock",
@@ -20552,6 +20582,13 @@
       "input": 7.2,
       "output": 27,
       "cached_input": 0.72
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us-gov.anthropic.claude-sonnet-4-5-20250929-v1:0",
+      "variant": "batches",
+      "input": 1.8,
+      "output": 9
     },
     {
       "provider": "AWS/Bedrock",
@@ -21905,6 +21942,22 @@
       "input": 4.4,
       "output": 16.5,
       "cached_input": 0.22
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.openai.gpt-6.3-astra",
+      "variant": "",
+      "input": 8.8,
+      "output": 44,
+      "cached_input": 0.44
+    },
+    {
+      "provider": "AWS/Bedrock",
+      "model": "us.openai.gpt-6.3-astra",
+      "variant": "above_272k_tokens",
+      "input": 17.6,
+      "output": 66,
+      "cached_input": 0.88
     },
     {
       "provider": "AWS/Bedrock",
@@ -33273,6 +33326,54 @@
       "input": 4,
       "output": 20,
       "cached_input": 0.2
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-6.3-astra",
+      "variant": "",
+      "input": 8,
+      "output": 40,
+      "cached_input": 0.4
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-6.3-astra",
+      "variant": "above_272k_tokens",
+      "input": 16,
+      "output": 60,
+      "cached_input": 0.8
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-6.3-astra",
+      "variant": "above_272k_tokens_batches",
+      "input": 8,
+      "output": 30,
+      "cached_input": 0.4
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-6.3-astra",
+      "variant": "above_272k_tokens_priority",
+      "input": 32,
+      "output": 120,
+      "cached_input": 1.6
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-6.3-astra",
+      "variant": "batches",
+      "input": 4,
+      "output": 20,
+      "cached_input": 0.2
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-6.3-astra",
+      "variant": "priority",
+      "input": 16,
+      "output": 80,
+      "cached_input": 0.8
     },
     {
       "provider": "OpenAI",

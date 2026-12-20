@@ -288,6 +288,15 @@ method(chat_body, ProviderAnthropic) <- function(
   ))
 }
 
+method(thinking_setting, ProviderAnthropic) <- function(provider, model) {
+  type <- model@extra_args$thinking$type
+  if (is.null(type)) {
+    thinking_setting_params(provider, model)
+  } else {
+    type != "disabled"
+  }
+}
+
 method(chat_params, ProviderAnthropic) <- function(provider, params) {
   params <- standardise_params(
     params,

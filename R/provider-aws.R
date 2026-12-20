@@ -438,6 +438,18 @@ method(as_json, list(ProviderAWSBedrockResponses, ContentDocument)) <- function(
   as_json(super(provider, ProviderOpenAI), x, ...)
 }
 
+method(thinking_setting, ProviderAWSBedrock) <- function(provider, model) {
+  # Converse has no standard thinking parameter, so each model family has its
+  # own field: `thinking` for Anthropic and `reasoningConfig` for Amazon Nova
+  fields <- model@extra_args$additionalModelRequestFields
+  type <- fields$thinking$type %||% fields$reasoningConfig$type
+  if (is.null(type)) {
+    thinking_setting_params(provider, model)
+  } else {
+    type != "disabled"
+  }
+}
+
 method(chat_params, ProviderAWSBedrock) <- function(provider, params) {
   # https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InferenceConfiguration.html
   standardise_params(

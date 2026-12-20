@@ -296,6 +296,18 @@ method(chat_body, ProviderGoogleGenerateContent) <- function(
   ))
 }
 
+method(thinking_setting, ProviderGoogleGenerateContent) <- function(
+  provider,
+  model
+) {
+  config <- model@extra_args$generationConfig$thinkingConfig
+  if (has_name(config, "thinkingBudget") || has_name(config, "thinkingLevel")) {
+    !isTRUE(config$thinkingBudget == 0)
+  } else {
+    thinking_setting_params(provider, model)
+  }
+}
+
 method(chat_params, ProviderGoogleGenerateContent) <- function(
   provider,
   params

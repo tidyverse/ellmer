@@ -114,6 +114,74 @@ prices <- bind_rows(prices, posit_prices) |>
 
 cli::cli_progress_done()
 
+# --- thinking defaults -------------------------------------------------------
+
+# Whether each model thinks when the user hasn't asked it to, for
+# `Chat$get_thinking()`. Models with no recorded default are dropped, so that
+# they're reported as unknown. That includes models without
+# `supports_reasoning`: litellm often leaves it off regional and reseller
+# copies of reasoning models, so its absence doesn't mean a model can't think.
+cli::cli_progress_step("Deriving thinking defaults")
+
+# fmt: skip
+thinking_provider_lookup <- bind_rows(
+  provider_lookup,
+  tribble(
+    ~litellm_provider, ~provider,
+    "databricks",      "Databricks",
+  )
+)
+
+thinking_states <- c("always", "on", "off")
+
+model_thinking <- df |>
+  filter(model != "sample_spec") |>
+  unnest_wider(data) |>
+  filter(mode %in% c("chat", "responses")) |>
+  inner_join(thinking_provider_lookup, join_by(litellm_provider)) |>
+  transmute(
+    provider,
+    model = str_remove(model, paste0(litellm_provider, "/")),
+    thinking = case_when(
+      !coalesce(supports_reasoning, FALSE) ~ NA,
+      coalesce(thinking_always_on, FALSE) ~ "always",
+      coalesce(thinking_on_by_default, FALSE) ~ "on",
+      default_reasoning_effort == "none" ~ "off",
+      !is.na(default_reasoning_effort) ~ "on"
+    )
+  ) |>
+  filter(!is.na(thinking)) |>
+  # Bedrock lists some models under several APIs; keep the strongest state
+  arrange(provider, model, match(thinking, thinking_states)) |>
+  distinct(provider, model, .keep_all = TRUE)
+
+posit_thinking <- model_thinking |>
+  filter(
+    provider %in% c("Anthropic", "OpenAI"),
+    model %in% posit_rates$model
+  ) |>
+  mutate(provider = "Posit")
+
+model_thinking <- bind_rows(model_thinking, posit_thinking) |>
+  arrange(provider, model) |>
+  as.data.frame()
+
+cli::cli_alert_info(
+  "Models with a known thinking default: {nrow(model_thinking)}"
+)
+
+stopifnot(
+  "Expected at least 100 models with a thinking default" = nrow(
+    model_thinking
+  ) >=
+    100,
+  "Expected every thinking state" = all(
+    thinking_states %in% model_thinking$thinking
+  )
+)
+
+cli::cli_progress_done()
+
 # --- sanity checks -----------------------------------------------------------
 
 source("data-raw/price-providers.R")
@@ -178,11 +246,20 @@ cli::cli_progress_done()
 
 # --- write outputs -----------------------------------------------------------
 
+bundled <- new.env()
+load("R/sysdata.rda", envir = bundled)
+thinking_unchanged <- identical(bundled$model_thinking, model_thinking)
+
 if (prices_unchanged) {
   cli::cli_alert_success("Pricing data has not changed since the last update")
+  # Keep the bundled timestamp in step with prices.json
+  prices <- bundled$prices
 } else {
   writeLines(to_json(prices_envelope), "data-raw/prices.json")
-  usethis::use_data(prices, overwrite = TRUE, internal = TRUE)
+}
+
+if (!prices_unchanged || !thinking_unchanged) {
+  usethis::use_data(prices, model_thinking, overwrite = TRUE, internal = TRUE)
 }
 
 # --- AWS Bedrock APIs --------------------------------------------------------

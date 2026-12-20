@@ -244,6 +244,18 @@ method(chat_body, ProviderOpenAICompatible) <- function(
 }
 
 
+method(thinking_setting, ProviderOpenAICompatible) <- function(
+  provider,
+  model
+) {
+  effort <- model@extra_args$reasoning_effort
+  if (is.null(effort)) {
+    thinking_setting_params(provider, model)
+  } else {
+    effort != "none"
+  }
+}
+
 method(chat_params, ProviderOpenAICompatible) <- function(provider, params) {
   standardise_params(
     params,

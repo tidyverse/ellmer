@@ -545,3 +545,13 @@ test_that("value_reasoning_tokens() reads reasoning tokens from usage", {
   expect_equal(value_reasoning_tokens(provider, json), 12)
   expect_null(value_reasoning_tokens(provider, list(usage = list())))
 })
+
+test_that("thinking_setting() uses api_args", {
+  provider <- ProviderOpenAI(name = "", base_url = "")
+  api_args <- function(effort) {
+    test_model(extra_args = list(reasoning = list(effort = effort)))
+  }
+
+  expect_equal(thinking_setting(provider, api_args("low")), TRUE)
+  expect_equal(thinking_setting(provider, api_args("none")), FALSE)
+})

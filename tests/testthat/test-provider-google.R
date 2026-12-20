@@ -518,3 +518,18 @@ test_that("can count tokens", {
   vcr::local_cassette("google-count-tokens")
   test_token_count(chat_google_gemini_test)
 })
+
+test_that("thinking_setting() uses api_args", {
+  provider <- google_generate_content_test_provider()
+  api_args <- function(...) {
+    config <- list(generationConfig = list(thinkingConfig = list(...)))
+    test_model(extra_args = config)
+  }
+
+  expect_equal(
+    thinking_setting(provider, api_args(thinkingLevel = "low")),
+    TRUE
+  )
+  expect_equal(thinking_setting(provider, api_args(thinkingBudget = 0)), FALSE)
+  expect_equal(thinking_setting(provider, api_args(includeThoughts = TRUE)), NA)
+})

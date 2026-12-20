@@ -352,3 +352,13 @@ test_that("image detail is sent", {
   image <- content_image_url("data:image/png;base64,abcd", detail = "low")
   expect_equal(as_json(provider, image)$image_url$detail, "low")
 })
+
+test_that("thinking_setting() uses api_args", {
+  provider <- ProviderOpenAICompatible(name = "", base_url = "")
+  api_args <- function(effort) {
+    test_model(extra_args = list(reasoning_effort = effort))
+  }
+
+  expect_equal(thinking_setting(provider, api_args("low")), TRUE)
+  expect_equal(thinking_setting(provider, api_args("none")), FALSE)
+})

@@ -117,6 +117,23 @@ test_that("can set model", {
   expect_equal(chat$get_model(), "def")
 })
 
+test_that("can get whether thinking is enabled", {
+  local_mocked_bindings(
+    thinking_data = function() {
+      data.frame(provider = "", model = "", thinking = "")[0, ]
+    }
+  )
+
+  chat <- chat_openai_test()
+  expect_equal(chat$get_thinking(), NA_character_)
+
+  chat <- chat_openai_test(params = params(reasoning_effort = "low"))
+  expect_equal(chat$get_thinking(), "yes")
+
+  chat <- chat_openai_test(params = params(reasoning_effort = "none"))
+  expect_equal(chat$get_thinking(), "no")
+})
+
 test_that("can get the model's max context length", {
   local_model_listings()
   local_mocked_responses(function(req) {

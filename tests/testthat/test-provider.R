@@ -128,3 +128,36 @@ test_that("match_model_id() matches undated aliases and Ollama's default tag", {
   ambiguous <- c("openai/gpt-6.1-terra", "azure/gpt-6.1-terra")
   expect_equal(match_model_id("gpt-6.1-terra", ambiguous), NA_integer_)
 })
+
+test_that("thinking_enabled() combines model defaults with settings", {
+  local_mocked_bindings(
+    thinking_data = function() {
+      states <- c("always", "on", "off")
+      data.frame(provider = "test", model = states, thinking = states)
+    }
+  )
+  provider <- ProviderOpenAICompatible("test", "model", "base_url")
+  enabled <- function(model, ...) {
+    thinking_enabled(provider, test_model(model, params = params(...)))
+  }
+
+  expect_equal(enabled("always", reasoning_effort = "none"), TRUE)
+  expect_equal(enabled("on"), TRUE)
+  expect_equal(enabled("on", reasoning_effort = "none"), FALSE)
+  expect_equal(enabled("off"), FALSE)
+  expect_equal(enabled("off", reasoning_effort = "low"), TRUE)
+  expect_equal(enabled("unknown"), NA)
+  expect_equal(enabled("unknown", reasoning_effort = "low"), TRUE)
+})
+
+test_that("thinking_setting() only uses parameters that the provider sends", {
+  provider <- ProviderOpenAICompatible("test", "model", "base_url")
+  setting <- function(...) {
+    thinking_setting(provider, test_model(params = params(...)))
+  }
+
+  expect_equal(setting(), NA)
+  expect_equal(setting(reasoning_effort = "low"), TRUE)
+  expect_equal(setting(reasoning_effort = "none"), FALSE)
+  expect_equal(setting(reasoning_tokens = 1000), NA)
+})

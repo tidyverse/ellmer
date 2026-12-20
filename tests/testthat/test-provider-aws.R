@@ -663,3 +663,21 @@ test_that("value_turn() handles thinking blocks with no text (#1085)", {
   expect_equal(turn@contents[[1]]@thinking, "")
   expect_equal(turn@contents[[1]]@extra$signature, "abc")
 })
+
+test_that("thinking_setting() uses api_args but not params", {
+  provider <- test_aws_bedrock_provider()
+  api_args <- function(type) {
+    fields <- list(thinking = list(type = type))
+    test_model(extra_args = list(additionalModelRequestFields = fields))
+  }
+
+  expect_equal(
+    thinking_setting(
+      provider,
+      test_model(params = params(reasoning_effort = "low"))
+    ),
+    NA
+  )
+  expect_equal(thinking_setting(provider, api_args("adaptive")), TRUE)
+  expect_equal(thinking_setting(provider, api_args("disabled")), FALSE)
+})

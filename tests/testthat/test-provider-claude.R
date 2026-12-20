@@ -929,3 +929,21 @@ test_that("value_turn() handles empty content (#1070)", {
   turn <- value_turn(provider, test_model("claude-sonnet-5"), result)
   expect_equal(turn@contents, list())
 })
+
+test_that("thinking_setting() uses params and api_args", {
+  provider <- chat_anthropic_test()$get_provider()
+  api_args <- function(type) {
+    test_model(extra_args = list(thinking = list(type = type)))
+  }
+
+  expect_equal(thinking_setting(provider, test_model()), NA)
+  expect_equal(
+    thinking_setting(
+      provider,
+      test_model(params = params(reasoning_tokens = 0))
+    ),
+    FALSE
+  )
+  expect_equal(thinking_setting(provider, api_args("adaptive")), TRUE)
+  expect_equal(thinking_setting(provider, api_args("disabled")), FALSE)
+})

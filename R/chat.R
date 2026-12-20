@@ -149,6 +149,18 @@ Chat <- R6::R6Class(
       private$model
     },
 
+    #' @description Is thinking (aka reasoning) enabled? Returns `"yes"`,
+    #'   `"no"`, or `NA` if unknown.
+    #'
+    #'   This is a best guess, based on `params` and `api_args` and on what's
+    #'   known about the model's defaults. It's `NA` when you haven't asked for
+    #'   thinking and the model's default isn't known. Some models ignore a
+    #'   request to turn thinking off, so `"no"` isn't a guarantee.
+    get_thinking = function() {
+      enabled <- thinking_enabled(private$provider, private$model)
+      c("no", "yes")[enabled + 1L]
+    },
+
     #' @description Update the model name. Note that unlike some of the
     #'   `chat_*()` functions, the model name is not validated against available
     #'   models for the provider.

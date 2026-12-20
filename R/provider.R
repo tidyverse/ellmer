@@ -198,6 +198,78 @@ chat_params <- new_generic(
   }
 )
 
+# Thinking ---------------------------------------------------------------
+
+# Best guess at whether the model will think: `TRUE`, `FALSE`, or `NA` if
+# we can't tell. What the model does by default comes from litellm (see
+# `data-raw/prices.R`); what the user asked for comes from `params` and
+# `api_args`.
+thinking_enabled <- function(provider, model) {
+  default <- thinking_default(provider@name, model@name)
+  setting <- thinking_setting(provider, model)
+
+  if (default %in% "always") {
+    TRUE
+  } else if (!is.na(setting)) {
+    setting
+  } else if (!is.na(default)) {
+    default == "on"
+  } else {
+    NA
+  }
+}
+
+thinking_data <- function() {
+  model_thinking
+}
+
+# One of "always" (can't be turned off), "on", "off", or `NA` if litellm
+# doesn't record a default for this model.
+thinking_default <- function(provider_name, model_name) {
+  data <- thinking_data()
+  data <- data[data$provider == provider_name, ]
+  data$thinking[match_model_id(model_name, data$model)]
+}
+
+# Has the user turned thinking on (`TRUE`) or off (`FALSE`)? `NA` if they
+# haven't said. Providers override this to also look at the fields that
+# `api_args` can set directly, which take precedence over `params`.
+thinking_setting <- new_generic(
+  "thinking_setting",
+  "provider",
+  function(provider, model) {
+    S7_dispatch()
+  }
+)
+
+method(thinking_setting, Provider) <- function(provider, model) {
+  thinking_setting_params(provider, model)
+}
+
+thinking_setting_params <- function(provider, model) {
+  params <- model@params
+  params <- params[names(params) %in% c("reasoning_effort", "reasoning_tokens")]
+
+  # Only count the parameters that the provider actually sends. Some providers
+  # always send a parameter or two, so compare to what they send unprompted.
+  n_default <- length(chat_params(provider, list()))
+  is_sent <- withCallingHandlers(
+    map_lgl(
+      names(params),
+      \(name) length(chat_params(provider, params[name])) > n_default
+    ),
+    ellmer_unsupported_params = function(cnd) cnd_muffle(cnd)
+  )
+  params <- params[is_sent]
+  if (length(params) == 0) {
+    return(NA)
+  }
+
+  # Some models ignore a request to turn thinking off; `thinking_enabled()`
+  # catches the ones litellm knows about
+  !all(map_lgl(params, \(x) x == "none" || x == 0))
+}
+
 # Extract data from streaming results ------------------------------------
 
 stream_parse <- new_generic(

@@ -49,6 +49,7 @@ its own.}
     \item \href{#method-Chat-get_system_prompt}{\code{Chat$get_system_prompt()}}
     \item \href{#method-Chat-get_model}{\code{Chat$get_model()}}
     \item \href{#method-Chat-get_model_object}{\code{Chat$get_model_object()}}
+    \item \href{#method-Chat-get_thinking}{\code{Chat$get_thinking()}}
     \item \href{#method-Chat-set_model}{\code{Chat$set_model()}}
     \item \href{#method-Chat-set_system_prompt}{\code{Chat$set_system_prompt()}}
     \item \href{#method-Chat-get_tokens}{\code{Chat$get_tokens()}}
@@ -247,6 +248,24 @@ session counter?}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Chat$get_model_object()}
+    \if{html}{\out{</div>}}
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Chat-get_thinking"></a>}}
+\if{latex}{\out{\hypertarget{method-Chat-get_thinking}{}}}
+\subsection{\code{Chat$get_thinking()}}{
+  Is thinking (aka reasoning) enabled? Returns \code{"yes"},
+\code{"no"}, or \code{NA} if unknown.
+
+This is a best guess, based on \code{params} and \code{api_args} and on what's
+known about the model's defaults. It's \code{NA} when you haven't asked for
+thinking and the model's default isn't known. Some models ignore a
+request to turn thinking off, so \code{"no"} isn't a guarantee.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Chat$get_thinking()}
     \if{html}{\out{</div>}}
   }
 }

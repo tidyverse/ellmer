@@ -143,6 +143,16 @@ method(chat_body, ProviderOpenRouter) <- function(
   body
 }
 
+method(thinking_setting, ProviderOpenRouter) <- function(provider, model) {
+  # https://openrouter.ai/docs/use-cases/reasoning-tokens
+  reasoning <- model@extra_args$reasoning
+  if (is.null(reasoning)) {
+    thinking_setting_params(provider, model)
+  } else {
+    reasoning$enabled %||% !identical(reasoning$effort, "none")
+  }
+}
+
 method(chat_params, ProviderOpenRouter) <- function(provider, params) {
   # https://openrouter.ai/docs/api-reference/parameters
   standardise_params(

@@ -39,7 +39,7 @@ jobs:
       - name: Check if data changed
         id: check
         run: |
-          if git diff --quiet data-raw/prices.json R/provider-aws-api.R; then
+          if git diff --quiet data-raw/prices.json R/sysdata.rda R/provider-aws-api.R; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
