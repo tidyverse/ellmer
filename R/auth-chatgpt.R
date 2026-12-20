@@ -216,6 +216,64 @@ chatgpt_update <- function(store, profile, grant) {
   chatgpt_save(store)
 }
 
+# Keep the lock from reading to saving. Each refresh token can only be
+# used once, even when several R processes share the same profile.
+chatgpt_token <- function(profile) {
+  store <- local_chatgpt_store()
+  account <- store$profiles[[profile]]
+  session <- account$session
+  if (is.null(session)) {
+    chatgpt_signed_out(profile)
+  }
+  if (session$expires > as.numeric(Sys.time()) + 60) {
+    return(session$access_token)
+  }
+
+  metadata <- oauth_server_metadata(chatgpt_issuer)
+  resp <- request(metadata$token_endpoint) |>
+    req_body_form(
+      grant_type = "refresh_token",
+      client_id = account$client_id,
+      refresh_token = session$refresh_token,
+      resource = chatgpt_resource
+    ) |>
+    req_error(is_error = \(resp) FALSE) |>
+    req_perform(verbosity = 0)
+  if (resp_is_error(resp)) {
+    if (identical(resp_content_type(resp), "application/json")) {
+      error <- resp_body_json(resp)$error
+      code <- if (is.list(error)) error$code else error
+      if (
+        is_string(code) &&
+          code %in%
+            c(
+              "invalid_grant",
+              "invalid_refresh_token",
+              "token_expired",
+              "refresh_token_expired",
+              "refresh_token_invalidated",
+              "refresh_token_reused"
+            )
+      ) {
+        store$profiles[[profile]]$session <- NULL
+        chatgpt_save(store)
+        chatgpt_signed_out(profile)
+      }
+    }
+    resp_check_status(resp)
+  }
+  grant <- resp_body_json(resp)
+  chatgpt_update(store, profile, grant)
+  grant$access_token
+}
+
+chatgpt_signed_out <- function(profile) {
+  cli::cli_abort(c(
+    "ChatGPT profile {.val {profile}} is signed out.",
+    i = "Run {.code chatgpt_login({deparse1(profile)})} to sign in."
+  ))
+}
+
 # Local storage ------------------------------------------------------------
 
 chatgpt_registration <- function(profile) {

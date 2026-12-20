@@ -12,6 +12,7 @@ local_chatgpt <- function(env = caller_env()) {
   # Simulate OpenAI, but let the browser redirect hit the real loopback listener.
   state <- new.env()
   state$scope <- "offline_access resource.invoke chatgpt.tokens.use.direct"
+  state$expires <- 3600
   issuer <- "https://auth.openai.com"
   key <- openssl::rsa_keygen()
   public <- jsonlite::parse_json(jose::write_jwk(as.list(key)$pubkey))
@@ -40,6 +41,21 @@ local_chatgpt <- function(env = caller_env()) {
         "/token" = {
           body <- lapply(req_get_body(req), as.character)
           expect_equal(body$client_id, "issued")
+          if (body$grant_type == "refresh_token") {
+            expect_equal(body$refresh_token, "test-refresh")
+            if (!is.null(state$refresh_error)) {
+              return(response_json(
+                400,
+                body = list(error = state$refresh_error)
+              ))
+            }
+            return(respond(
+              access_token = "fresh-access",
+              refresh_token = "fresh-refresh",
+              scope = state$scope,
+              expires_in = 3600
+            ))
+          }
           expect_equal(body$code, "code")
           expect_equal(
             state$query$code_challenge,
@@ -63,12 +79,26 @@ local_chatgpt <- function(env = caller_env()) {
             access_token = "test-access",
             refresh_token = "test-refresh",
             scope = state$scope,
-            expires_in = 3600
+            expires_in = state$expires
           )
         },
         "/revoke" = {
           state$revoked <- as.character(req_get_body(req)$token)
           response(200L)
+        },
+        "/v1/models" = {
+          state$request <- req
+          respond(
+            models = list(
+              list(slug = "hidden", visibility = "hide"),
+              list(
+                slug = "visible",
+                display_name = "Visible",
+                visibility = "list",
+                context_window = 100000
+              )
+            )
+          )
         },
         stop("Unexpected request")
       )
@@ -87,6 +117,7 @@ test_that("ChatGPT registers once and signs out of the selected profile", {
   expect_match(first$ext_agent_host_id, "^urn:uuid:")
   chatgpt_logout()
   expect_equal(state$revoked, "test-refresh")
+  expect_error(models_chatgpt(), "chatgpt_login")
 
   chatgpt_login()
   expect_equal(state$query$client_id, "issued")
@@ -106,4 +137,33 @@ test_that("ChatGPT checks identity and plan consent", {
   chatgpt_login()
   expect_equal(state$query$client_id, "issued")
   expect_equal(state$query$prompt, "consent")
+})
+
+test_that("plan models use the selected profile and rotated credentials", {
+  state <- local_chatgpt()
+  withr::local_envvar(
+    OPENAI_BASE_URL = "https://example.org",
+    OPENAI_API_KEY = "unused"
+  )
+  state$expires <- 0
+  chatgpt_login("work")
+  expect_error(models_chatgpt(), "chatgpt_login")
+  models <- models_chatgpt("work")
+  expect_equal(models$id, "visible")
+  expect_equal(models$max_context_length, 100000)
+  expect_equal(req_get_url(state$request), "https://api.openai.com/v1/models")
+  auth <- req_get_headers(state$request, "reveal")$Authorization
+  expect_equal(auth, "Bearer fresh-access")
+  chatgpt_logout("work")
+  expect_equal(state$revoked, "fresh-refresh")
+})
+
+test_that("an invalid refresh grant requires a new sign-in", {
+  state <- local_chatgpt()
+  state$expires <- 0
+  state$refresh_error <- "invalid_grant"
+  chatgpt_login()
+  expect_error(models_chatgpt(), "chatgpt_login")
+  state$refresh_error <- NULL
+  expect_error(models_chatgpt(), "chatgpt_login")
 })

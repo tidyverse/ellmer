@@ -109,6 +109,7 @@ Collate:
     'provider-claude.R'
     'provider-aws.R'
     'provider-azure.R'
+    'provider-chatgpt.R'
     'provider-claude-files.R'
     'provider-claude-tools.R'
     'provider-google.R'
