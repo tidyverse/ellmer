@@ -71,12 +71,13 @@ local_chatgpt <- function(env = caller_env()) {
             nonce = state$nonce %||% state$query$nonce,
             exp = Sys.time() + 3600
           )
+          state$id_token <- jose::jwt_encode_sig(
+            claims,
+            key,
+            header = list(kid = "test")
+          )
           respond(
-            id_token = jose::jwt_encode_sig(
-              claims,
-              key,
-              header = list(kid = "test")
-            ),
+            id_token = state$id_token,
             access_token = "test-access",
             refresh_token = "test-refresh",
             scope = state$scope,
@@ -262,6 +263,7 @@ test_that("ChatGPT registers once and signs out of the selected profile", {
   chatgpt_login()
   expect_equal(state$query$client_id, "issued")
   expect_null(state$query$agent_name_hint)
+  expect_null(state$query$id_token_hint)
   expect_equal(state$query$ext_agent_host_id, first$ext_agent_host_id)
   expect_false(identical(state$query$nonce, first$nonce))
 })
@@ -273,10 +275,12 @@ test_that("ChatGPT checks identity and plan consent", {
   state$nonce <- NULL
   state$scope <- "openid"
   expect_error(chatgpt_login(), "plan")
+  identity <- state$id_token
   state$scope <- "chatgpt.tokens.use.direct"
   chatgpt_login()
   expect_equal(state$query$client_id, "issued")
   expect_equal(state$query$prompt, "consent")
+  expect_identical(state$query$id_token_hint, identity)
 })
 
 test_that("plan models use the selected profile and rotated credentials", {

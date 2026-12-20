@@ -64,7 +64,8 @@ chatgpt_login <- function(profile = "default") {
     state = state,
     auth_params = compact(list(
       agent_name_hint = if (is.null(registration$client_id)) "ellmer",
-      prompt = if (isTRUE(registration$needs_consent)) "consent",
+      id_token_hint = registration$id_token,
+      prompt = if (registration$needs_consent) "consent",
       ext_agent_host_id = registration$host,
       resource = chatgpt_resource,
       nonce = nonce,
@@ -105,7 +106,11 @@ chatgpt_login <- function(profile = "default") {
       "Use a different profile for a different ChatGPT account or workspace."
     )
   }
-  store$profiles[[profile]] <- list(client_id = id, subject = subject)
+  store$profiles[[profile]] <- list(
+    client_id = id,
+    subject = subject,
+    id_token = grant$id_token
+  )
   chatgpt_update(store, profile, grant)
   cli::cli_inform(c(
     "Using your ChatGPT plan for profile {.val {profile}}.",
@@ -120,10 +125,23 @@ chatgpt_logout <- function(profile = "default") {
   check_string(profile, allow_empty = FALSE)
   store <- local_chatgpt_store()
   account <- store$profiles[[profile]]
-  if (is.null(account$session)) {
+  if (is.null(account)) {
     return(invisible(NULL))
   }
-  revoked <- tryCatch(
+  revoked <- is.null(account$session) || chatgpt_revoke(account)
+  store$profiles[[profile]]$session <- NULL
+  store$profiles[[profile]]$id_token <- NULL
+  chatgpt_save(store)
+  if (!revoked) {
+    cli::cli_warn(
+      "Signed out locally. Could not confirm revocation. Disconnect ellmer in ChatGPT settings."
+    )
+  }
+  invisible(NULL)
+}
+
+chatgpt_revoke <- function(account) {
+  tryCatch(
     {
       metadata <- oauth_server_metadata(chatgpt_issuer)
       resp <- request(metadata$revocation_endpoint) |>
@@ -138,14 +156,6 @@ chatgpt_logout <- function(profile = "default") {
     },
     httr2_error = function(err) FALSE
   )
-  store$profiles[[profile]]$session <- NULL
-  chatgpt_save(store)
-  if (!revoked) {
-    cli::cli_warn(
-      "Signed out locally. Could not confirm revocation. Disconnect ellmer in ChatGPT settings."
-    )
-  }
-  invisible(NULL)
 }
 
 # https://developers.openai.com/siwc/token-sharing-open-source/sign-in
@@ -216,13 +226,16 @@ chatgpt_identity <- function(token, metadata, id, nonce) {
 
 chatgpt_update <- function(store, profile, grant) {
   scopes <- strsplit(grant$scope %||% "", " +")[[1]]
+  store$profiles[[profile]]$scopes <- as.list(scopes)
   if (!"chatgpt.tokens.use.direct" %in% scopes) {
     # An identity-only grant still registered this client. Request plan
     # consent again only when the user explicitly signs in again.
     store$profiles[[profile]]$session <- NULL
-    store$profiles[[profile]]$needs_consent <- TRUE
     chatgpt_save(store)
-    cli::cli_abort("ChatGPT plan usage was not authorized.")
+    cli::cli_abort(c(
+      "ChatGPT plan usage was not authorized.",
+      i = "Run {.fn chatgpt_login} to grant access or use {.fn chat_openai} with an API key."
+    ))
   }
   stopifnot(
     is_string(grant$access_token),
@@ -312,7 +325,9 @@ chatgpt_registration <- function(profile) {
   list(
     host = store$host,
     client_id = account$client_id,
-    needs_consent = account$needs_consent
+    id_token = account$id_token,
+    needs_consent = !is.null(account$scopes) &&
+      !"chatgpt.tokens.use.direct" %in% account$scopes
   )
 }
 
