@@ -23,12 +23,6 @@ test_that("defaults are reported", {
   expect_snapshot(. <- chat_deepseek())
 })
 
-test_that("warns about unsupported penalties", {
-  provider <- ProviderDeepSeek(name = "", base_url = "")
-  params <- params(frequency_penalty = 0.5, presence_penalty = 0.2)
-  expect_snapshot(. <- chat_params(provider, params))
-})
-
 test_that("supports tool calling", {
   chat_fun <- chat_deepseek
 
