@@ -2,6 +2,7 @@
 % Please edit documentation in R/provider-chatgpt.R
 \name{chat_chatgpt}
 \alias{chat_chatgpt}
+\alias{models_chatgpt}
 \title{Chat with a model using your ChatGPT plan}
 \usage{
 chat_chatgpt(
@@ -11,6 +12,8 @@ chat_chatgpt(
   profile = "default",
   echo = c("none", "output", "all")
 )
+
+models_chatgpt(profile = "default")
 }
 \arguments{
 \item{system_prompt}{A system prompt to set the behavior of the assistant.}
@@ -35,20 +38,37 @@ when running at the console).
 Note this only affects the \code{chat()} method.}
 }
 \value{
-A \link{Chat} object.
+\code{chat_chatgpt()} returns a \link{Chat} object. \code{models_chatgpt()} returns
+a data frame of model IDs, display names and context lengths.
 }
 \description{
 \ifelse{html}{\figure{support-community.svg}{options: alt='[Community supported provider]'}}{\strong{[Community supported provider]}}
 
-Run \code{\link[=chatgpt_login]{chatgpt_login()}} once to sign in with ChatGPT. Eligible requests
-use your ChatGPT plan or credits. You can \href{https://chatgpt.com/settings/usage}{manage usage}
-in ChatGPT. For API key billing, use \code{\link[=chat_openai]{chat_openai()}}.
+Run \code{\link[=chatgpt_login]{chatgpt_login()}} once to sign in with ChatGPT on your computer.
+Eligible requests use your ChatGPT plan or credits. You can
+\href{https://chatgpt.com/settings/usage}{manage usage} in ChatGPT.
+For API key billing, use \code{\link[=chat_openai]{chat_openai()}}.
+}
+\details{
+ellmer sends the current chat history directly to OpenAI's Responses API
+on each request. It sends \code{system_prompt} as instructions and includes
+only the tools you register. You can edit the history with
+\code{chat$set_turns()} and change tools with \code{chat$set_tools()}.
+
+This provider supports streaming, async chat, R tools and structured
+data extraction. It reports token usage without a dollar cost estimate.
+\code{\link[=batch_chat]{batch_chat()}}, \code{\link[=parallel_chat]{parallel_chat()}}, file management and \code{chat$token_count()}
+are unavailable. See OpenAI's
+\href{https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations}{preview limitations}.
 }
 \examples{
 \dontrun{
 chatgpt_login()
+models_chatgpt()
 chat <- chat_chatgpt(model = "gpt-6.1-terra")
-chat$chat("What is a tibble?")
+read_source <- function() "add <- function(x, y) x - y"
+chat$register_tool(tool(read_source, "Read the R source file."))
+chat$chat("Read the source and explain why add(2, 3) returns -1.")
 }
 }
 \seealso{

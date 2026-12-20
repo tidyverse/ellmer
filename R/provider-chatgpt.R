@@ -7,23 +7,40 @@ NULL
 #' @description
 #' `r support_badge("community")`
 #'
-#' Run [chatgpt_login()] once to sign in with ChatGPT. Eligible requests
-#' use your ChatGPT plan or credits. You can [manage usage](https://chatgpt.com/settings/usage)
-#' in ChatGPT. For API key billing, use [chat_openai()].
+#' Run [chatgpt_login()] once to sign in with ChatGPT on your computer.
+#' Eligible requests use your ChatGPT plan or credits. You can
+#' [manage usage](https://chatgpt.com/settings/usage) in ChatGPT.
+#' For API key billing, use [chat_openai()].
+#'
+#' @details
+#' ellmer sends the current chat history directly to OpenAI's Responses API
+#' on each request. It sends `system_prompt` as instructions and includes
+#' only the tools you register. You can edit the history with
+#' `chat$set_turns()` and change tools with `chat$set_tools()`.
+#'
+#' This provider supports streaming, async chat, R tools and structured
+#' data extraction. It reports token usage without a dollar cost estimate.
+#' [batch_chat()], [parallel_chat()], file management and `chat$token_count()`
+#' are unavailable. See OpenAI's
+#' [preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations).
 #'
 #' @inheritParams chat_openai
 #' @inheritParams chatgpt_login
 #' @param model `r param_model("gpt-6.1-terra", "chatgpt")`
 #' @param params Model parameters created with [params()]. Only
 #'   `reasoning_effort` is supported.
-#' @inherit chat_openai return
+#' @returns `chat_chatgpt()` returns a [Chat] object. `models_chatgpt()` returns
+#'   a data frame of model IDs, display names and context lengths.
 #' @family chatbots
 #' @export
 #' @examples
 #' \dontrun{
 #' chatgpt_login()
+#' models_chatgpt()
 #' chat <- chat_chatgpt(model = "gpt-6.1-terra")
-#' chat$chat("What is a tibble?")
+#' read_source <- function() "add <- function(x, y) x - y"
+#' chat$register_tool(tool(read_source, "Read the R source file."))
+#' chat$chat("Read the source and explain why add(2, 3) returns -1.")
 #' }
 chat_chatgpt <- function(
   system_prompt = NULL,
@@ -41,10 +58,7 @@ chat_chatgpt <- function(
   )
 }
 
-#' List models available with your ChatGPT plan
-#'
-#' @inheritParams chatgpt_login
-#' @return A data frame of model IDs, display names and context lengths.
+#' @rdname chat_chatgpt
 #' @export
 models_chatgpt <- function(profile = "default") {
   models_list(chatgpt_provider(profile))

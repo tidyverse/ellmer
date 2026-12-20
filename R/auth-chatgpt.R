@@ -5,19 +5,33 @@
 #' ChatGPT plan and credits. Sign in on the same computer that runs R.
 #' You can [manage usage](https://chatgpt.com/settings/usage) in ChatGPT.
 #'
-#' Sign in once. Ellmer saves your credentials between R sessions and
-#' refreshes them as needed. Calling `chatgpt_login()` again reuses your
-#' session while it remains valid.
+#' ellmer saves your sign-in across R sessions and refreshes it as needed.
+#' Calling `chatgpt_login()` again reuses your session while it remains valid.
+#' If you disconnect ellmer in ChatGPT settings, call `chatgpt_logout()`
+#' to clear the saved session before signing in again.
 #'
+#' @details
 #' Each profile identifies one account and workspace. Use a different
-#' profile name to sign in to another account or workspace.
+#' profile name to sign in to another account or workspace. Supply the
+#' same name to [chat_chatgpt()] and [models_chatgpt()].
 #'
-#' `chatgpt_logout()` revokes the session and removes its tokens. It keeps
-#' the registration so you can sign in again with the same profile.
+#' Credentials are stored unencrypted in the `chatgpt` subdirectory of
+#' `tools::R_user_dir("ellmer", "config")`. Keep this directory private.
+#' Saved chats contain the profile name and no sign-in tokens.
+#'
+#' `chatgpt_logout()` asks OpenAI to revoke the session and removes its
+#' tokens locally. It keeps the registration for your next sign-in.
 #'
 #' @param profile A local name for your ChatGPT account and workspace.
 #' @return Invisibly returns `NULL`.
 #' @export
+#' @examples
+#' \dontrun{
+#' chatgpt_login("work")
+#' models_chatgpt("work")
+#' chat <- chat_chatgpt(profile = "work")
+#' chatgpt_logout("work")
+#' }
 chatgpt_login <- function(profile = "default") {
   check_string(profile, allow_empty = FALSE)
   if (!is.null(chatgpt_cached_token(profile))) {

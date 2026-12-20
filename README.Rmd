@@ -61,6 +61,7 @@ contributions to improve them are especially welcome.
 
 ### Community providers
 
+* ChatGPT plans: `chat_chatgpt()`.
 * Cloudflare: `chat_cloudflare()`.
 * Groq: `chat_groq()`.
 * Hugging Face: `chat_huggingface()`.
@@ -85,7 +86,9 @@ If you're using ellmer for your own exploration, you'll have a lot more freedom,
 
 ### Authentication
 
-Authentication works a little differently depending on the provider. A few popular ones (including OpenAI and Anthropic) require you to obtain an API key. We recommend you save it in an environment variable rather than using it directly in your code, and if you deploy an app or report that uses ellmer to another system, you'll need to ensure that this environment variable is available there, too.
+Authentication works a little differently depending on the provider. A few popular ones (including `chat_openai()` and `chat_anthropic()`) require you to obtain an API key. We recommend you save it in an environment variable rather than using it directly in your code, and if you deploy an app or report that uses ellmer to another system, you'll need to ensure that this environment variable is available there, too.
+
+To use your ChatGPT plan or credits on your own computer, sign in once with `chatgpt_login()`, then use `chat_chatgpt()`. Your sign-in persists across R sessions.
 
 ellmer also automatically detects many of the OAuth or IAM-based credentials used by the big cloud providers (currently `chat_azure_openai()`, `chat_aws_bedrock()`, `chat_databricks()`, `chat_snowflake()`). That includes credentials for these platforms managed by [Posit Workbench](https://docs.posit.co/ide/server-pro/user/posit-workbench/managed-credentials/managed-credentials.html) and [Posit Connect](https://docs.posit.co/connect/user/oauth-integrations/#adding-oauth-integrations-to-deployed-content).
 
