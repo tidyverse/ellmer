@@ -146,6 +146,12 @@ test_that("vertex generates expected base_url", {
   expect_equal(chat$get_provider()@base_url, paste0(service_endpoint, model))
 })
 
+test_that("text with a thought signature stays separate", {
+  signed <- list(text = "a", thoughtSignature = "signature")
+  plain <- list(text = "b")
+  expect_equal(merge_parts()(list(signed), list(plain)), list(signed, plain))
+})
+
 test_that("can merge text output", {
   # output from "tell me a joke" with text changed
   messages <- c(

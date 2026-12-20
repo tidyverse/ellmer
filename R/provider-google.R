@@ -922,11 +922,20 @@ merge_append <- function() {
 }
 
 merge_parts <- function() {
+  merge_text <- function(parts) {
+    text_values <- map_chr(parts, ~ .x[["text"]])
+    list(list(text = paste0(text_values, collapse = "")))
+  }
+
   function(left, right, path = NULL) {
     joined <- c(left, right)
 
     # Identify text parts
     is_text <- map_lgl(joined, ~ is.list(.x) && identical(names(.x), "text"))
+
+    if (length(joined) > 0 && all(is_text)) {
+      return(merge_text(joined))
+    }
 
     # Create groups for contiguous sections
     groups <- cumsum(c(TRUE, diff(is_text) != 0))
@@ -941,9 +950,7 @@ merge_parts <- function() {
           # Non-text group: return parts unchanged
           return(parts)
         } else {
-          # Text group: merge text values
-          text_values <- map_chr(parts, ~ .x[["text"]])
-          list(list(text = paste0(text_values, collapse = "")))
+          merge_text(parts)
         }
       }
     )
