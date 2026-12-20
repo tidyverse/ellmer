@@ -53,16 +53,26 @@ the tool directly from R passes the input to \code{fun} without checking it.
 In a \code{chat$on_tool_request()} callback, \code{request@arguments$input} contains
 the original string. Review untrusted code before executing it and use
 an appropriate sandbox.
+
+For an example that runs one \verb{\%\%r} cell at a time in a persistent
+\href{https://posit-dev.github.io/mcp-console/r/}{MCP Console} session, see
+\code{system.file("examples", "mcp-console.R", package = "ellmer")}.
 }
 \examples{
 count_lines <- function(code) length(strsplit(code, "\n")[[1]])
 lines <- openai_tool_custom(count_lines, "Count lines of source code.")
 lines("x <- 1\nx + 1")
 
-vote <- openai_tool_custom(
-  identity, "Record a vote.", name = "vote",
-  grammar = 'start: "yes" | "no"'
-)
+# Require a Jupyter-style header on the first line.
+grammar <- r"(
+start: "\%\%r" NEWLINE SOURCE
+NEWLINE: /\r?\n/
+SOURCE: /[\s\S]+/
+)"
+read_cell <- function(cell) sub("^\%\%r\r?\n", "", cell)
+cell <- openai_tool_custom(read_cell, "Read one R cell.", grammar = grammar)
+cell("\%\%r\nx <- 1:10\nx \%\% 3")
+
 item <- openai_tool_custom(
   identity, "Choose an item ID.", name = "item",
   grammar = "^item-[0-9]+$", syntax = "regex"

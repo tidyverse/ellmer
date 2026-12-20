@@ -17,6 +17,10 @@ NULL
 #' the original string. Review untrusted code before executing it and use
 #' an appropriate sandbox.
 #'
+#' For an example that runs one `%%r` cell at a time in a persistent
+#' [MCP Console](https://posit-dev.github.io/mcp-console/r/) session, see
+#' `system.file("examples", "mcp-console.R", package = "ellmer")`.
+#'
 #' @param fun A function called with one string. It can return any of the
 #'   values supported by [tool()].
 #' @param grammar An optional string defining the inputs the model can
@@ -35,10 +39,16 @@ NULL
 #' lines <- openai_tool_custom(count_lines, "Count lines of source code.")
 #' lines("x <- 1\nx + 1")
 #'
-#' vote <- openai_tool_custom(
-#'   identity, "Record a vote.", name = "vote",
-#'   grammar = 'start: "yes" | "no"'
-#' )
+#' # Require a Jupyter-style header on the first line.
+#' grammar <- r"(
+#' start: "%%r" NEWLINE SOURCE
+#' NEWLINE: /\r?\n/
+#' SOURCE: /[\s\S]+/
+#' )"
+#' read_cell <- function(cell) sub("^%%r\r?\n", "", cell)
+#' cell <- openai_tool_custom(read_cell, "Read one R cell.", grammar = grammar)
+#' cell("%%r\nx <- 1:10\nx %% 3")
+#'
 #' item <- openai_tool_custom(
 #'   identity, "Choose an item ID.", name = "item",
 #'   grammar = "^item-[0-9]+$", syntax = "regex"
