@@ -281,6 +281,7 @@ test_that("ChatGPT checks identity and plan consent", {
 
 test_that("plan models use the selected profile and rotated credentials", {
   state <- local_chatgpt()
+  local_model_listings()
   withr::local_envvar(
     OPENAI_BASE_URL = "https://example.org",
     OPENAI_API_KEY = "unused"
@@ -294,6 +295,10 @@ test_that("plan models use the selected profile and rotated credentials", {
   expect_equal(req_get_url(state$request), "https://api.openai.com/v1/models")
   auth <- req_get_headers(state$request, "reveal")$Authorization
   expect_equal(auth, "Bearer fresh-access")
+  work <- chat_chatgpt(model = "visible", profile = "work")
+  personal <- chat_chatgpt(model = "visible")
+  expect_equal(work$get_max_context_length(), 100000)
+  expect_error(personal$get_max_context_length(), "chatgpt_login")
   chatgpt_logout("work")
   expect_equal(state$revoked, "fresh-refresh")
 })

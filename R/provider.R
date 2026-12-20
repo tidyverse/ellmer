@@ -428,10 +428,13 @@ model_max_context_length <- function(provider, model) {
 
 the$model_listings <- new_environment()
 
-# Lists the provider's models once per session. A listing that fails isn't
-# cached, so a later call can try again.
+# List models once per provider and profile in this R session. A listing
+# that fails isn't cached, so a later call can try again.
 model_listing <- function(provider) {
   key <- paste(provider@name, provider@base_url, sep = "|")
+  if (S7::prop_exists(provider, "profile") && !is.null(provider@profile)) {
+    key <- paste(key, provider@profile, sep = "|")
+  }
   if (env_has(the$model_listings, key)) {
     return(the$model_listings[[key]])
   }
