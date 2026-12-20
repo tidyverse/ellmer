@@ -43,6 +43,13 @@
   when it’s set, matching the official SDKs
   ([@marcosnav](https://github.com/marcosnav),
   [\#713](https://github.com/tidyverse/ellmer/issues/713)).
+- [`chat_openai()`](https://ellmer.tidyverse.org/dev/reference/chat_openai.md)
+  and other OpenAI-compatible providers with `strict = TRUE` now allow
+  `null` for a
+  [`type_enum()`](https://ellmer.tidyverse.org/dev/reference/type_boolean.md)
+  with `required = FALSE`, so the model can report that the value is
+  missing ([@greglum](https://github.com/greglum),
+  [\#1254](https://github.com/tidyverse/ellmer/issues/1254)).
 - [`chat_openrouter()`](https://ellmer.tidyverse.org/dev/reference/chat_openrouter.md)
   no longer errors when `chat_structured()` is used with a
   `required = FALSE` type and an OpenAI model

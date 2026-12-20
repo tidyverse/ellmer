@@ -71,6 +71,8 @@
 <li>
 <code><a href="../reference/chat_openai.html">chat_openai()</a></code> and <code><a href="../reference/chat_openai.html">models_openai()</a></code> now default <code>base_url</code> to the <code>OPENAI_BASE_URL</code> environment variable when it’s set, matching the official SDKs (<a href="https://github.com/marcosnav" class="external-link">@marcosnav</a>, <a href="https://github.com/tidyverse/ellmer/issues/713" class="external-link">#713</a>).</li>
 <li>
+<code><a href="../reference/chat_openai.html">chat_openai()</a></code> and other OpenAI-compatible providers with <code>strict = TRUE</code> now allow <code>null</code> for a <code><a href="../reference/type_boolean.html">type_enum()</a></code> with <code>required = FALSE</code>, so the model can report that the value is missing (<a href="https://github.com/greglum" class="external-link">@greglum</a>, <a href="https://github.com/tidyverse/ellmer/issues/1254" class="external-link">#1254</a>).</li>
+<li>
 <code><a href="../reference/chat_openrouter.html">chat_openrouter()</a></code> no longer errors when <code>chat_structured()</code> is used with a <code>required = FALSE</code> type and an OpenAI model (<a href="https://github.com/thisisnic" class="external-link">@thisisnic</a>, <a href="https://github.com/tidyverse/ellmer/issues/1222" class="external-link">#1222</a>).</li>
 <li>
 <code><a href="../reference/chat_openrouter.html">chat_openrouter()</a></code> no longer errors with free models (<a href="https://github.com/thisisnic" class="external-link">@thisisnic</a>, <a href="https://github.com/tidyverse/ellmer/issues/1236" class="external-link">#1236</a>).</li>
