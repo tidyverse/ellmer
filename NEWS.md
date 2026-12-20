@@ -5,7 +5,7 @@
 * `chat_deepseek()` now supports `params(reasoning_effort = ...)` and sends previous thinking back to the model (@songyue-chen, #1229).
 * New `chat_llamacpp()` and `models_llamacpp()` add initial support for llama.cpp servers (@frankiethull, #884).
 * `chat_openai()` and `models_openai()` now default `base_url` to the `OPENAI_BASE_URL` environment variable when it's set, matching the official SDKs (@marcosnav, #713).
-* `chat_openai()` and other OpenAI-compatible providers with `strict = TRUE` now allow `null` for a `type_enum()` with `required = FALSE`, so the model can report that the value is missing (@greglum).
+* `chat_openai()` and other OpenAI-compatible providers with `strict = TRUE` now allow `null` for a `type_enum()` with `required = FALSE`, so the model can report that the value is missing (@greglum, #1254).
 * `chat_openrouter()` no longer errors when `chat_structured()` is used with a `required = FALSE` type and an OpenAI model (@thisisnic, #1222).
 * `chat_openrouter()` no longer errors with free models (@thisisnic, #1236).
 * `chat_posit()` and `models_posit()` now report prices for all current Posit AI models (@thisisnic, #1226).
