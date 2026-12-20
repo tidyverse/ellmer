@@ -221,6 +221,8 @@ test_that("ChatGPT registers once and signs out of the selected profile", {
   expect_equal(first$client_id, "dynamic_agent_client")
   expect_equal(first$agent_name_hint, "ellmer")
   expect_match(first$ext_agent_host_id, "^urn:uuid:")
+  chatgpt_login()
+  expect_identical(state$query, first)
   chatgpt_logout()
   expect_equal(state$revoked, "test-refresh")
   expect_error(models_chatgpt(), "chatgpt_login")

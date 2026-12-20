@@ -5,6 +5,10 @@
 #' ChatGPT plan and credits. Sign in on the same computer that runs R.
 #' You can [manage usage](https://chatgpt.com/settings/usage) in ChatGPT.
 #'
+#' Sign in once. Ellmer saves your credentials between R sessions and
+#' refreshes them as needed. Calling `chatgpt_login()` again reuses your
+#' session while it remains valid.
+#'
 #' Each profile identifies one account and workspace. Use a different
 #' profile name to sign in to another account or workspace.
 #'
@@ -16,8 +20,11 @@
 #' @export
 chatgpt_login <- function(profile = "default") {
   check_string(profile, allow_empty = FALSE)
+  if (!is.null(chatgpt_cached_token(profile))) {
+    return(invisible(NULL))
+  }
   check_installed(
-    c("httpuv", "jose", "openssl", "uuid", "filelock"),
+    c("httpuv", "jose", "openssl", "uuid"),
     "to sign in with ChatGPT"
   )
 
@@ -218,12 +225,12 @@ chatgpt_update <- function(store, profile, grant) {
 
 # Keep the lock from reading to saving. Each refresh token can only be
 # used once, even when several R processes share the same profile.
-chatgpt_token <- function(profile) {
+chatgpt_cached_token <- function(profile) {
   store <- local_chatgpt_store()
   account <- store$profiles[[profile]]
   session <- account$session
   if (is.null(session)) {
-    chatgpt_signed_out(profile)
+    return(NULL)
   }
   if (session$expires > as.numeric(Sys.time()) + 60) {
     return(session$access_token)
@@ -257,7 +264,7 @@ chatgpt_token <- function(profile) {
       ) {
         store$profiles[[profile]]$session <- NULL
         chatgpt_save(store)
-        chatgpt_signed_out(profile)
+        return(NULL)
       }
     }
     resp_check_status(resp)
@@ -267,11 +274,15 @@ chatgpt_token <- function(profile) {
   grant$access_token
 }
 
-chatgpt_signed_out <- function(profile) {
-  cli::cli_abort(c(
-    "ChatGPT profile {.val {profile}} is signed out.",
-    i = "Run {.code chatgpt_login({deparse1(profile)})} to sign in."
-  ))
+chatgpt_token <- function(profile) {
+  token <- chatgpt_cached_token(profile)
+  if (is.null(token)) {
+    cli::cli_abort(c(
+      "ChatGPT profile {.val {profile}} is signed out.",
+      i = "Run {.code chatgpt_login({deparse1(profile)})} to sign in."
+    ))
+  }
+  token
 }
 
 # Local storage ------------------------------------------------------------

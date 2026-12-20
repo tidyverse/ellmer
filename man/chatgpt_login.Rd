@@ -20,6 +20,10 @@ Invisibly returns \code{NULL}.
 ChatGPT plan and credits. Sign in on the same computer that runs R.
 You can \href{https://chatgpt.com/settings/usage}{manage usage} in ChatGPT.
 
+Sign in once. Ellmer saves your credentials between R sessions and
+refreshes them as needed. Calling \code{chatgpt_login()} again reuses your
+session while it remains valid.
+
 Each profile identifies one account and workspace. Use a different
 profile name to sign in to another account or workspace.
 
