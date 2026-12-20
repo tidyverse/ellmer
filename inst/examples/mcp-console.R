@@ -10,42 +10,67 @@ private <- c(
   tools::R_user_dir("ellmer", "config")
 )
 config <- mcp.console::ConsoleConfig(
-  languages = "r",
   inherit_environment = FALSE,
   environment = c(HOME = path.expand("~"), PATH = Sys.getenv("PATH")),
   r = list(vanilla = TRUE, resolution = "disabled"),
+  python = list(managed = list(resolution = "fixed")),
   sandbox = list(filesystem = list(deny_if_exists = private))
 )
 send <- mcp.console::console_tools(config, project = tempdir())$send
 
-# One Jupyter-style cell per call. Only the first line is a directive.
-# %%r
-# x <- 1:10
-# x %% 3
-grammar <- r"(
-start: "%%r" NEWLINE SOURCE
+# Two ways to describe the same input. Each call is one Jupyter-style
+# cell or a standalone command.
+lark <- r"(
+start: language NEWLINE SOURCE | control NEWLINE?
+language: "%%r" | "%%python" | "%%sql"
+control: "%%interrupt" | "%%restart"
 NEWLINE: /\r?\n/
 SOURCE: /[\s\S]+/
 )"
+regex <- r"(^%%(?:(r|python|sql)\r?\n([\s\S]+)|(interrupt|restart)(?:\r?\n)?)\z)"
 
-console <- function(cell) {
-  code <- sub("^%%r\r?\n", "", cell)
-  stopifnot(code != cell, nzchar(code))
-  send(r = code)
+# Reuse the regex in R to extract the header and preserve the source.
+console <- function(input) {
+  cell <- strcapture(
+    regex,
+    input,
+    list(language = "", code = "", control = ""),
+    perl = TRUE
+  )
+  stopifnot(!anyNA(cell))
+  if (nzchar(cell$control)) {
+    send(control = cell$control)
+  } else {
+    do.call(send, setNames(list(cell$code), cell$language))
+  }
 }
 
-chat <- chat_openai(echo = "output")
-chat$register_tool(openai_tool_custom(
+description <- paste(
+  "Run one cell in a persistent session. Start with %%r, %%python or %%sql",
+  "on its own line. Use %%interrupt alone to interrupt work or %%restart",
+  "alone to discard the session's state and start over."
+)
+lark_tool <- openai_tool_custom(console, description, grammar = lark)
+regex_tool <- openai_tool_custom(
   console,
-  "Run one R cell in a persistent session. Start with %%r on its own line.",
-  grammar = grammar
-))
+  description,
+  grammar = regex,
+  syntax = "regex"
+)
 
-# Review each proposed cell in the console before running it.
+chat <- chat_openai(echo = "output")
+chat$register_tool(lark_tool) # Or register regex_tool instead.
+
+# Review each proposed action before running it.
 chat$on_tool_request(function(request) {
-  if (!isTRUE(utils::askYesNo("Run this cell?"))) {
+  prompt <- if (startsWith(request@arguments$input, "%%restart")) {
+    "Restart Console and discard all live session state?"
+  } else {
+    "Allow this Console request?"
+  }
+  if (!isTRUE(utils::askYesNo(prompt))) {
     tool_reject()
   }
 })
 
-# chat$chat("Use R to extract the IDs from sample-01.csv and sample-02.csv.")
+# chat$chat("Calculate the sum of 1 through 100 in R, Python and SQL.")

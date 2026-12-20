@@ -17,9 +17,11 @@ NULL
 #' the original string. Review untrusted code before executing it and use
 #' an appropriate sandbox.
 #'
-#' For an example that runs one `%%r` cell at a time in a persistent
+#' For an example that runs R, Python and SQL cells in one persistent
 #' [MCP Console](https://posit-dev.github.io/mcp-console/r/) session, see
 #' `system.file("examples", "mcp-console.R", package = "ellmer")`.
+#' The example also supports `%%interrupt` and `%%restart` as standalone
+#' commands.
 #'
 #' @param fun A function called with one string. It can return any of the
 #'   values supported by [tool()].
@@ -39,20 +41,26 @@ NULL
 #' lines <- openai_tool_custom(count_lines, "Count lines of source code.")
 #' lines("x <- 1\nx + 1")
 #'
-#' # Require a Jupyter-style header on the first line.
-#' grammar <- r"(
-#' start: "%%r" NEWLINE SOURCE
+#' # Two equivalent ways to accept one Jupyter-style cell or command.
+#' # This example echoes the input so you can inspect it without running code.
+#' console <- function(input) input
+#' description <- "Echo one console cell or command."
+#'
+#' lark <- r"(
+#' start: language NEWLINE SOURCE | control NEWLINE?
+#' language: "%%r" | "%%python" | "%%sql"
+#' control: "%%interrupt" | "%%restart"
 #' NEWLINE: /\r?\n/
 #' SOURCE: /[\s\S]+/
 #' )"
-#' read_cell <- function(cell) sub("^%%r\r?\n", "", cell)
-#' cell <- openai_tool_custom(read_cell, "Read one R cell.", grammar = grammar)
-#' cell("%%r\nx <- 1:10\nx %% 3")
+#' lark_tool <- openai_tool_custom(console, description, grammar = lark)
 #'
-#' item <- openai_tool_custom(
-#'   identity, "Choose an item ID.", name = "item",
-#'   grammar = "^item-[0-9]+$", syntax = "regex"
+#' regex <- r"(^%%(?:(r|python|sql)\r?\n([\s\S]+)|(interrupt|restart)(?:\r?\n)?)\z)"
+#' regex_tool <- openai_tool_custom(
+#'   console, description, grammar = regex, syntax = "regex"
 #' )
+#'
+#' # Register either tool with chat$register_tool().
 openai_tool_custom <- function(
   fun,
   description,
