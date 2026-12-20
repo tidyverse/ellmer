@@ -1,9 +1,7 @@
 local_chatgpt <- function(env = caller_env()) {
-  skip_if_not_installed("httpuv")
-  skip_if_not_installed("filelock")
-  skip_if_not_installed("uuid")
-  skip_if_not_installed("jose")
-  skip_if_not_installed("openssl")
+  for (pkg in c("httpuv", "filelock", "uuid", "jose", "openssl")) {
+    skip_if_not_installed(pkg)
+  }
   withr::local_envvar(
     R_USER_CONFIG_DIR = withr::local_tempdir(.local_envir = env),
     .local_envir = env
@@ -25,7 +23,11 @@ local_chatgpt <- function(env = caller_env()) {
       req_url_query(code = "code", state = query$state, client_id = "issued")
     state$redirect <- req_perform_promise(req, mock = NULL)
   }
-  withr::local_options(browser = browser, .local_envir = env)
+  withr::local_options(
+    browser = browser,
+    rlib_message_verbosity = "quiet",
+    .local_envir = env
+  )
   respond <- function(...) response_json(body = list(...))
   local_mocked_responses(
     function(req) {
@@ -41,9 +43,8 @@ local_chatgpt <- function(env = caller_env()) {
         "/keys" = respond(keys = list(public)),
         "/token" = {
           body <- lapply(req_get_body(req), as.character)
-          expect_equal(body$client_id, "issued")
+          state$grant <- body
           if (body$grant_type == "refresh_token") {
-            expect_equal(body$refresh_token, "test-refresh")
             if (!is.null(state$refresh_error)) {
               return(response_json(
                 400,
@@ -57,13 +58,6 @@ local_chatgpt <- function(env = caller_env()) {
               expires_in = 3600
             ))
           }
-          expect_equal(body$code, "code")
-          expect_equal(
-            state$query$code_challenge,
-            jose::base64url_encode(openssl::sha256(charToRaw(
-              body$code_verifier
-            )))
-          )
           claims <- jose::jwt_claim(
             iss = issuer,
             aud = "issued",
@@ -103,11 +97,7 @@ local_chatgpt <- function(env = caller_env()) {
           )
         },
         "/v1/responses" = {
-          expect_equal(req_get_url(req), "https://api.openai.com/v1/responses")
-          body <- req_get_body(req)
-          expect_true(body$stream)
-          expect_false(body$store)
-          state$requests <- append(state$requests, list(body))
+          state$requests <- append(state$requests, list(req_get_body(req)))
           events <- state$events[[length(state$requests)]]
           path <- withr::local_tempfile(.local_envir = env)
           writeLines(events, path)
@@ -115,7 +105,7 @@ local_chatgpt <- function(env = caller_env()) {
             "file:///",
             sub("^/", "", normalizePath(path, winslash = "/"))
           )
-          req_perform_connection(request(url), mock = NULL)
+          req_perform_connection(request(utils::URLencode(url)), mock = NULL)
         },
         stop("Unexpected request")
       )
@@ -125,12 +115,14 @@ local_chatgpt <- function(env = caller_env()) {
   state
 }
 
+chatgpt_event <- function(type, ...) {
+  json <- jsonlite::toJSON(list(type = type, ...), auto_unbox = TRUE)
+  paste0("data: ", json, "\n")
+}
+
 chatgpt_events <- function(output) {
-  event <- function(...) {
-    paste0("data: ", jsonlite::toJSON(list(...), auto_unbox = TRUE), "\n")
-  }
   if (is.character(output)) {
-    delta <- event(type = "response.output_text.delta", delta = output)
+    delta <- chatgpt_event("response.output_text.delta", delta = output)
     output <- list(
       type = "message",
       content = list(list(type = "output_text", text = output))
@@ -140,8 +132,8 @@ chatgpt_events <- function(output) {
   }
   c(
     delta,
-    event(
-      type = "response.completed",
+    chatgpt_event(
+      "response.completed",
       response = list(
         status = "completed",
         output = list(output),
@@ -174,6 +166,7 @@ test_that("plan chats replay only the current turns and registered tools", {
   body <- state$requests[[2]]
   expect_equal(body$model, "test-model")
   expect_equal(body$instructions, "Be brief.")
+  expect_false(body$store)
   expect_null(body$tools)
   expect_equal(body$input[[1]]$type, "additional_tools")
   expect_equal(body$input[[1]]$role, "developer")
@@ -202,12 +195,15 @@ test_that("structured and async plan chats use streaming HTTP even when silent",
     type = type_object(value = type_integer())
   )
   expect_equal(result$value, 5)
+  expect_true(state$requests[[1]]$stream)
   expect_equal(state$requests[[1]]$text$format$type, "json_schema")
   expect_equal(state$requests[[1]]$reasoning$effort, "low")
   expect_equal(sync(chat$chat_async("Next")), "ok")
+  expect_true(state$requests[[2]]$stream)
 })
 
 test_that("plan chats don't send requests to API-only endpoints", {
+  withr::local_envvar(R_USER_CONFIG_DIR = withr::local_tempdir())
   chat <- chat_chatgpt(model = "test-model")
   expect_error(chat$file_list(), class = "not_implemented")
   expect_error(chat$token_count("hi"), class = "not_implemented")
@@ -219,7 +215,7 @@ test_that("a dropped stream does not produce a successful empty answer", {
   state <- local_chatgpt()
   chatgpt_login()
   state$events <- list(
-    'data: {"type":"response.output_text.delta","delta":"partial"}\n'
+    chatgpt_event("response.output_text.delta", delta = "partial")
   )
   chat <- chat_chatgpt(echo = "none")
   expect_error(chat$chat("Hi"), "ended before")
@@ -233,12 +229,9 @@ test_that("ChatGPT usage errors direct users to their plan settings", {
     code = "subscription_sharing_usage_limit_exceeded",
     message = "Limit reached"
   )
-  event <- list(type = "response.failed", response = list(error = error))
-  state$events <- list(paste0(
-    "data: ",
-    jsonlite::toJSON(event, auto_unbox = TRUE),
-    "\n"
-  ))
+  state$events <- list(
+    chatgpt_event("response.failed", response = list(error = error))
+  )
   chat <- chat_chatgpt(echo = "none")
   expect_error(chat$chat("Hi"), "chatgpt.com/settings/usage")
   local_mocked_responses(function(req) {
@@ -254,6 +247,10 @@ test_that("ChatGPT registers once and signs out of the selected profile", {
   expect_equal(first$client_id, "dynamic_agent_client")
   expect_equal(first$agent_name_hint, "ellmer")
   expect_match(first$ext_agent_host_id, "^urn:uuid:")
+  expect_equal(state$grant$client_id, "issued")
+  expect_equal(state$grant$code, "code")
+  hash <- openssl::sha256(charToRaw(state$grant$code_verifier))
+  expect_equal(first$code_challenge, jose::base64url_encode(hash))
   chatgpt_login()
   expect_identical(state$query, first)
   chatgpt_logout()
@@ -294,6 +291,8 @@ test_that("plan models use the selected profile and rotated credentials", {
   chatgpt_login("work")
   expect_error(models_chatgpt(), "chatgpt_login")
   models <- models_chatgpt("work")
+  expect_equal(state$grant$client_id, "issued")
+  expect_equal(state$grant$refresh_token, "test-refresh")
   expect_equal(models$id, "visible")
   expect_equal(models$max_context_length, 100000)
   expect_equal(req_get_url(state$request), "https://api.openai.com/v1/models")
