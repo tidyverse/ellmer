@@ -331,7 +331,7 @@ method(value_finish_reason, ProviderOpenAI) <- function(provider, result) {
   if (identical(status, "completed")) {
     # The Responses API reports "completed" when the model calls a tool
     has_tool_call <- any(map_lgl(result$output, function(output) {
-      identical(output$type, "function_call")
+      output$type %in% c("function_call", "custom_tool_call")
     }))
     return(if (has_tool_call) "tool_use" else "success")
   }
@@ -372,6 +372,14 @@ method(value_turn, ProviderOpenAI) <- function(
     } else if (output$type == "function_call") {
       arguments <- jsonlite::parse_json(output$arguments)
       list(ContentToolRequest(output$id, output$name, arguments))
+    } else if (output$type == "custom_tool_call") {
+      # Keep the call type in history even if the user removes the tool.
+      list(ContentToolRequest(
+        output$call_id,
+        output$name,
+        list(input = output$input),
+        extra = list(type = output$type)
+      ))
     } else if (output$type == "reasoning") {
       thinking <- paste0(map_chr(output$summary, "[[", "text"), collapse = "")
       list(ContentThinking(thinking = thinking, extra = output))
@@ -505,7 +513,14 @@ method(as_json, list(ProviderOpenAI, Turn)) <- function(
   x,
   ...
 ) {
-  x <- turn_contents_expand(x)
+  # Custom tool outputs can carry the original text and images directly.
+  x <- turn_contents_expand(x, function(content) {
+    if (is_tool_result(content) && is_custom_tool_request(content@request)) {
+      list(content)
+    } else {
+      expand_content_if_needed(content)
+    }
+  })
 
   # While the user turn can contain multiple contents, the assistant turn
   # can't. Fortunately, we can send multiple user turns with out issue.
@@ -627,6 +642,14 @@ method(as_json, list(ProviderOpenAI, ContentToolRequest)) <- function(
   x,
   ...
 ) {
+  if (is_custom_tool_request(x)) {
+    return(list(
+      type = "custom_tool_call",
+      call_id = x@id,
+      name = x@name,
+      input = x@arguments$input
+    ))
+  }
   list(
     type = "function_call",
     call_id = x@id,
@@ -640,10 +663,21 @@ method(as_json, list(ProviderOpenAI, ContentToolResult)) <- function(
   x,
   ...
 ) {
+  custom <- is_custom_tool_request(x@request)
+  output <- tool_string(x)
+  if (custom) {
+    if (S7_inherits(output, Content)) {
+      output <- list(output)
+    }
+    if (is_content_list(output)) {
+      messages <- as_json(provider, output, role = "user")
+      output <- list_c(map(messages, "[[", "content"))
+    }
+  }
   list(
-    type = "function_call_output",
+    type = if (custom) "custom_tool_call_output" else "function_call_output",
     call_id = x@request@id,
-    output = tool_string(x)
+    output = output
   )
 }
 

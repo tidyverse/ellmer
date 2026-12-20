@@ -292,6 +292,18 @@ method(format, ContentToolRequest) <- function(
 ) {
   show <- arg_match(show)
 
+  if (is_custom_tool_request(x)) {
+    if (show == "call_short") {
+      return(x@name)
+    }
+    label <- if (show == "all") {
+      cli::format_inline("[{.strong tool request} ({x@id})]: {x@name}")
+    } else {
+      x@name
+    }
+    return(paste(label, x@arguments$input, sep = "\n"))
+  }
+
   arguments <- tool_request_args(x)
   if (is_tool_result(arguments)) {
     # Failed to convert the arguments so just use unconverted
@@ -393,7 +405,16 @@ tool_string <- function(x) {
 
 tool_string_preview <- function(x) {
   tryCatch(
-    tool_string(x),
+    {
+      value <- tool_string(x)
+      if (S7_inherits(value, Content)) {
+        format(value)
+      } else if (is_content_list(value)) {
+        paste(map_chr(value, format), collapse = "\n")
+      } else {
+        value
+      }
+    },
     error = function(err) {
       cli::col_silver("<tool result preview not available>")
     }

@@ -141,6 +141,7 @@ chat
 }
 \seealso{
 Other tool calling helpers:
+\code{\link[=openai_tool_custom]{openai_tool_custom()}},
 \code{\link[=tool_annotations]{tool_annotations()}},
 \code{\link[=tool_reject]{tool_reject()}}
 }

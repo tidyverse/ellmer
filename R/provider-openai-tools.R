@@ -1,3 +1,67 @@
+#' @include provider-openai.R
+NULL
+
+#' Define an OpenAI tool that accepts free-form text
+#'
+#' @description
+#' Use `openai_tool_custom()` with [chat_openai()] to let the model write
+#' a single string, such as a block of source code.
+#' The model can use quotes, backslashes and newlines directly. Use [tool()]
+#' for functions that take structured arguments.
+#'
+#' @details
+#' In a `chat$on_tool_request()` callback, `request@arguments$input` contains
+#' the original string. Review untrusted code before executing it and use
+#' an appropriate sandbox.
+#'
+#' @param fun A function called with one string. It can return any of the
+#'   values supported by [tool()].
+#' @inheritParams tool
+#' @param ... Must be empty.
+#' @returns A [ToolDef] you can register with `chat$register_tool()`.
+#' @seealso [OpenAI custom tools](https://developers.openai.com/api/docs/guides/function-calling#custom-tools)
+#' @family tool calling helpers
+#' @export
+#' @examples
+#' count_lines <- function(code) length(strsplit(code, "\n")[[1]])
+#' lines <- openai_tool_custom(count_lines, "Count lines of source code.")
+#' lines("x <- 1\nx + 1")
+openai_tool_custom <- function(
+  fun,
+  description,
+  ...,
+  name = NULL,
+  annotations = list()
+) {
+  check_dots_empty()
+  check_function(fun)
+  if (is.null(name) && is.name(substitute(fun))) {
+    name <- as.character(substitute(fun))
+  }
+  OpenAICustomTool(tool(
+    function(input) fun(input),
+    description,
+    name = name,
+    arguments = list(input = type_string()),
+    convert = FALSE,
+    annotations = annotations
+  ))
+}
+
+OpenAICustomTool <- new_class(
+  "OpenAICustomTool",
+  parent = ToolDef,
+  constructor = function(tool) new_object(tool)
+)
+
+method(as_json, list(ProviderOpenAI, OpenAICustomTool)) <- function(
+  provider,
+  x,
+  ...
+) {
+  list(type = "custom", name = x@name, description = x@description)
+}
+
 #' OpenAI web search tool
 #'
 #' @description
