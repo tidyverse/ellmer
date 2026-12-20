@@ -4,7 +4,15 @@
 \alias{openai_tool_custom}
 \title{Define an OpenAI tool that accepts free-form text}
 \usage{
-openai_tool_custom(fun, description, ..., name = NULL, annotations = list())
+openai_tool_custom(
+  fun,
+  description,
+  ...,
+  name = NULL,
+  grammar = NULL,
+  syntax = c("lark", "regex"),
+  annotations = list()
+)
 }
 \arguments{
 \item{fun}{A function called with one string. It can return any of the
@@ -17,6 +25,13 @@ Generally, the more information that you can provide here, the better.}
 
 \item{name}{The name of the function. This can be omitted if \code{fun} is an
 existing function (i.e. not defined inline).}
+
+\item{grammar}{An optional string defining the inputs the model can
+generate. The default (\code{NULL}) allows any text.}
+
+\item{syntax}{The syntax of \code{grammar}, either \code{"lark"} (the default) or
+\code{"regex"}. See OpenAI's \href{https://developers.openai.com/api/docs/guides/function-calling#context-free-grammars}{grammar guide}
+for supported syntax.}
 
 \item{annotations}{Additional properties that describe the tool and its
 behavior. Usually created by \code{\link[=tool_annotations]{tool_annotations()}}, where you can find a
@@ -32,6 +47,9 @@ The model can use quotes, backslashes and newlines directly. Use \code{\link[=to
 for functions that take structured arguments.
 }
 \details{
+OpenAI applies the grammar when the model generates a tool call. Calling
+the tool directly from R passes the input to \code{fun} without checking it.
+
 In a \code{chat$on_tool_request()} callback, \code{request@arguments$input} contains
 the original string. Review untrusted code before executing it and use
 an appropriate sandbox.
@@ -40,6 +58,15 @@ an appropriate sandbox.
 count_lines <- function(code) length(strsplit(code, "\n")[[1]])
 lines <- openai_tool_custom(count_lines, "Count lines of source code.")
 lines("x <- 1\nx + 1")
+
+vote <- openai_tool_custom(
+  identity, "Record a vote.", name = "vote",
+  grammar = 'start: "yes" | "no"'
+)
+item <- openai_tool_custom(
+  identity, "Choose an item ID.", name = "item",
+  grammar = "^item-[0-9]+$", syntax = "regex"
+)
 }
 \seealso{
 \href{https://developers.openai.com/api/docs/guides/function-calling#custom-tools}{OpenAI custom tools}

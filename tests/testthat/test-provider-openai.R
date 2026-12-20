@@ -102,6 +102,40 @@ test_that("custom tools receive and replay the model's text verbatim", {
   )
 })
 
+test_that("custom tools send Lark and regex grammars to OpenAI", {
+  tools <- NULL
+  local_mocked_responses(function(req) {
+    tools <<- req_get_body(req)$tools
+    message <- list(
+      type = "message",
+      content = list(list(type = "output_text", text = "OK"))
+    )
+    response_json(body = list(status = "completed", output = list(message)))
+  })
+
+  chat <- chat_openai(credentials = \() "key", echo = "none")
+  lark <- 'start: "yes" | "no"'
+  regex <- "^item-\\d+$"
+  chat$register_tools(list(
+    openai_tool_custom(identity, "Vote.", name = "vote", grammar = lark),
+    openai_tool_custom(
+      identity,
+      "Pick an item.",
+      grammar = regex,
+      syntax = "regex"
+    )
+  ))
+  chat$chat("What can you do?")
+  expect_equal(
+    tools[[1]]$format,
+    list(type = "grammar", syntax = "lark", definition = lark)
+  )
+  expect_equal(
+    tools[[2]]$format,
+    list(type = "grammar", syntax = "regex", definition = regex)
+  )
+})
+
 test_that("custom tools require a Responses API provider", {
   custom <- openai_tool_custom(identity, "Echo text.")
   chat <- chat_openai_compatible("https://example.org", model = "test")

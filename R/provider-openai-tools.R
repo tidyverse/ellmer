@@ -10,12 +10,20 @@ NULL
 #' for functions that take structured arguments.
 #'
 #' @details
+#' OpenAI applies the grammar when the model generates a tool call. Calling
+#' the tool directly from R passes the input to `fun` without checking it.
+#'
 #' In a `chat$on_tool_request()` callback, `request@arguments$input` contains
 #' the original string. Review untrusted code before executing it and use
 #' an appropriate sandbox.
 #'
 #' @param fun A function called with one string. It can return any of the
 #'   values supported by [tool()].
+#' @param grammar An optional string defining the inputs the model can
+#'   generate. The default (`NULL`) allows any text.
+#' @param syntax The syntax of `grammar`, either `"lark"` (the default) or
+#'   `"regex"`. See OpenAI's [grammar guide](https://developers.openai.com/api/docs/guides/function-calling#context-free-grammars)
+#'   for supported syntax.
 #' @inheritParams tool
 #' @param ... Must be empty.
 #' @returns A [ToolDef] you can register with `chat$register_tool()`.
@@ -26,32 +34,50 @@ NULL
 #' count_lines <- function(code) length(strsplit(code, "\n")[[1]])
 #' lines <- openai_tool_custom(count_lines, "Count lines of source code.")
 #' lines("x <- 1\nx + 1")
+#'
+#' vote <- openai_tool_custom(
+#'   identity, "Record a vote.", name = "vote",
+#'   grammar = 'start: "yes" | "no"'
+#' )
+#' item <- openai_tool_custom(
+#'   identity, "Choose an item ID.", name = "item",
+#'   grammar = "^item-[0-9]+$", syntax = "regex"
+#' )
 openai_tool_custom <- function(
   fun,
   description,
   ...,
   name = NULL,
+  grammar = NULL,
+  syntax = c("lark", "regex"),
   annotations = list()
 ) {
   check_dots_empty()
   check_function(fun)
+  check_string(grammar, allow_null = TRUE, allow_empty = FALSE)
+  syntax <- arg_match(syntax)
   if (is.null(name) && is.name(substitute(fun))) {
     name <- as.character(substitute(fun))
   }
-  OpenAICustomTool(tool(
+  def <- tool(
     function(input) fun(input),
     description,
     name = name,
     arguments = list(input = type_string()),
     convert = FALSE,
     annotations = annotations
-  ))
+  )
+  format <- if (!is.null(grammar)) {
+    list(type = "grammar", syntax = syntax, definition = grammar)
+  }
+  OpenAICustomTool(def, format)
 }
 
 OpenAICustomTool <- new_class(
   "OpenAICustomTool",
   parent = ToolDef,
-  constructor = function(tool) new_object(tool)
+  properties = list(format = NULL | class_list),
+  constructor = function(tool, format) new_object(tool, format = format)
 )
 
 method(as_json, list(ProviderOpenAI, OpenAICustomTool)) <- function(
@@ -59,7 +85,12 @@ method(as_json, list(ProviderOpenAI, OpenAICustomTool)) <- function(
   x,
   ...
 ) {
-  list(type = "custom", name = x@name, description = x@description)
+  compact(list(
+    type = "custom",
+    name = x@name,
+    description = x@description,
+    format = x@format
+  ))
 }
 
 #' OpenAI web search tool
