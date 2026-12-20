@@ -14,6 +14,10 @@ DeepSeek models think by default. Use `reasoning_effort` in
 control this: `"low"`, `"high"` (the default), or `"max"`, or `"none"`
 to turn thinking off. `"medium"` is treated as `"high"`.
 
+DeepSeek ignores `temperature` in thinking mode, and its handling of
+`top_p` depends on the model and mode; see the [thinking
+guide](https://api-docs.deepseek.com/guides/thinking_mode/).
+
 ### Known limitations
 
 - PDFs are not supported.

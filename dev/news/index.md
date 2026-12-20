@@ -24,6 +24,11 @@
   thinking back to the model
   ([@songyue-chen](https://github.com/songyue-chen),
   [\#1229](https://github.com/tidyverse/ellmer/issues/1229)).
+- [`chat_deepseek()`](https://ellmer.tidyverse.org/dev/reference/chat_deepseek.md)
+  no longer supports `params(frequency_penalty)` and
+  `params(presence_penalty)`, which now warn
+  ([@songyue-chen](https://github.com/songyue-chen),
+  [\#1257](https://github.com/tidyverse/ellmer/issues/1257)).
 - New
   [`chat_llamacpp()`](https://ellmer.tidyverse.org/dev/reference/chat_llamacpp.md)
   and
