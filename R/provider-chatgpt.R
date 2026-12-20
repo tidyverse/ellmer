@@ -137,17 +137,17 @@ method(chat_body, ProviderChatGPT) <- function(
   body$instructions <- instructions
   body$service_tier <- NULL
 
-  # Declare local functions in the input. Hosted tools such as web search
+  # Declare R tools in the input. Hosted tools such as web search
   # stay at the top level.
-  functions <- map_lgl(body$tools, \(tool) tool$type == "function")
-  if (any(functions)) {
+  is_local <- map_lgl(tools, S7_inherits, ToolDef)
+  if (any(is_local)) {
     declaration <- list(
       type = "additional_tools",
       role = "developer",
-      tools = body$tools[functions]
+      tools = body$tools[is_local]
     )
     body$input <- c(list(declaration), body$input)
-    body$tools <- if (any(!functions)) body$tools[!functions]
+    body$tools <- if (any(!is_local)) body$tools[!is_local]
   }
   body
 }

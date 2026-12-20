@@ -155,6 +155,7 @@ test_that("plan chats replay only the current turns and registered tools", {
       arguments = "{}"
     )),
     chatgpt_events("-1"),
+    chatgpt_events("With web search"),
     chatgpt_events("New answer")
   )
   chat <- chat("chatgpt/test-model", system_prompt = "Be brief.", echo = "none")
@@ -175,11 +176,17 @@ test_that("plan chats replay only the current turns and registered tools", {
   expect_equal(body$input[[4]]$call_id, "call_1")
   expect_equal(body$input[[4]]$output, "x - y")
 
+  chat$register_tool(openai_tool_web_search())
+  chat$chat("What else can you do?")
+  mixed <- state$requests[[3]]
+  expect_equal(mixed$tools[[1]]$type, "web_search")
+  expect_equal(mixed$input[[1]]$tools, body$input[[1]]$tools)
+
   chat$set_turns(list())
   chat$set_tools(list())
   chunks <- coro::collect(chat$stream("Next"))
   expect_equal(chunks[[1]], "New answer")
-  expect_length(state$requests[[3]]$input, 1)
+  expect_length(state$requests[[4]]$input, 1)
 })
 
 test_that("structured and async plan chats use streaming HTTP even when silent", {
