@@ -16,6 +16,10 @@ NULL
 #' control this: `"low"`, `"high"` (the default), or `"max"`, or `"none"` to
 #' turn thinking off. `"medium"` is treated as `"high"`.
 #'
+#' DeepSeek ignores `temperature` in thinking mode, and its handling of `top_p`
+#' depends on the model and mode; see the
+#' [thinking guide](https://api-docs.deepseek.com/guides/thinking_mode/).
+#'
 #' ## Known limitations
 #'
 #' * PDFs are not supported.
@@ -83,9 +87,7 @@ method(chat_params, ProviderDeepSeek) <- function(provider, params) {
   standardise_params(
     params,
     c(
-      frequency_penalty = "frequency_penalty",
       max_tokens = "max_tokens",
-      presence_penalty = "presence_penalty",
       reasoning_effort = "reasoning_effort",
       stop = "stop_sequences",
       temperature = "temperature",

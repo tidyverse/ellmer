@@ -71,6 +71,10 @@ Built on top of \code{\link[=chat_openai_compatible]{chat_openai_compatible()}}.
 DeepSeek models think by default. Use \code{reasoning_effort} in \code{\link[=params]{params()}} to
 control this: \code{"low"}, \code{"high"} (the default), or \code{"max"}, or \code{"none"} to
 turn thinking off. \code{"medium"} is treated as \code{"high"}.
+
+DeepSeek ignores \code{temperature} in thinking mode, and its handling of \code{top_p}
+depends on the model and mode; see the
+\href{https://api-docs.deepseek.com/guides/thinking_mode/}{thinking guide}.
 }
 
 \subsection{Known limitations}{
