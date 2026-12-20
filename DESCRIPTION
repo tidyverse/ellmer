@@ -39,7 +39,9 @@ Imports:
 Suggests:
     connectcreds,
     curl (>= 6.0.1),
+    filelock,
     gargle,
+    httpuv,
     jose,
     knitr,
     magick,
@@ -52,6 +54,7 @@ Suggests:
     shiny,
     shinychat (>= 0.3.0),
     testthat (>= 3.0.0),
+    uuid,
     vcr (>= 2.0.0),
     withr
 VignetteBuilder:
@@ -73,6 +76,7 @@ Collate:
     'content.R'
     'provider.R'
     'as-json.R'
+    'auth-chatgpt.R'
     'batch-chat.R'
     'chat-structured.R'
     'chat-tools-content.R'
