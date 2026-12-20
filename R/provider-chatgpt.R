@@ -73,7 +73,7 @@ method(base_request, ProviderChatGPT) <- function(provider) {
     req_auth_bearer_token(chatgpt_token(provider@profile)) |>
     ellmer_req_user_agent() |>
     ellmer_req_robustify(is_transient = \(resp) resp_status(resp) == 503) |>
-    req_error(body = openai_error_body)
+    req_error(body = chatgpt_error_body)
 }
 
 method(models_list, ProviderChatGPT) <- function(provider) {
@@ -138,12 +138,56 @@ method(chat_body, ProviderChatGPT) <- function(
   body
 }
 
+# A plan limit can be reported before or after the HTTP stream opens.
+chatgpt_error_body <- function(resp) {
+  if (identical(resp_content_type(resp), "application/json")) {
+    data <- resp_body_json(resp)
+    if (is_string(data$detail)) {
+      return(data$detail)
+    }
+    if (is.list(data$error)) {
+      return(chatgpt_error_message(data$error))
+    }
+  }
+  openai_error_body(resp)
+}
+
+chatgpt_error_message <- function(error) {
+  paste0(
+    error$message %||% "ChatGPT request failed.",
+    if (!is.null(error$code)) paste0(" (", error$code, ")"),
+    if (identical(error$code, "subscription_sharing_usage_limit_exceeded")) {
+      "\nManage usage at https://chatgpt.com/settings/usage."
+    }
+  )
+}
+
+method(stream_merge_chunks, ProviderChatGPT) <- function(
+  provider,
+  result,
+  chunk
+) {
+  if (chunk$type %in% c("response.failed", "error")) {
+    error <- chunk$response$error %||% chunk$error %||% chunk
+    cli::cli_abort("{chatgpt_error_message(error)}")
+  }
+  if (chunk$type == "response.incomplete") {
+    reason <- chunk$response$incomplete_details$reason %||% "unknown reason"
+    cli::cli_abort("ChatGPT returned an incomplete response ({reason}).")
+  }
+  stream_merge_chunks(super(provider, ProviderOpenAI), result, chunk)
+}
+
 method(value_turn, ProviderChatGPT) <- function(
   provider,
   model,
   result,
   has_type = FALSE
 ) {
+  if (is.null(result)) {
+    cli::cli_abort("The ChatGPT stream ended before the response was complete.")
+  }
+
   # The item ID identifies a response item. Its call ID pairs the R tool
   # request and result when we replay them in the next input.
   original <- result

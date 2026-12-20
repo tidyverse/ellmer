@@ -214,6 +214,38 @@ test_that("plan chats don't send requests to API-only endpoints", {
   expect_error(parallel_chat(chat, list("hi")), "parallel")
 })
 
+test_that("a dropped stream does not produce a successful empty answer", {
+  state <- local_chatgpt()
+  chatgpt_login()
+  state$events <- list(
+    'data: {"type":"response.output_text.delta","delta":"partial"}\n'
+  )
+  chat <- chat_chatgpt(echo = "none")
+  expect_error(chat$chat("Hi"), "ended before")
+  expect_equal(chat$last_turn()@text, "partial")
+})
+
+test_that("ChatGPT usage errors direct users to their plan settings", {
+  state <- local_chatgpt()
+  chatgpt_login()
+  error <- list(
+    code = "subscription_sharing_usage_limit_exceeded",
+    message = "Limit reached"
+  )
+  event <- list(type = "response.failed", response = list(error = error))
+  state$events <- list(paste0(
+    "data: ",
+    jsonlite::toJSON(event, auto_unbox = TRUE),
+    "\n"
+  ))
+  chat <- chat_chatgpt(echo = "none")
+  expect_error(chat$chat("Hi"), "chatgpt.com/settings/usage")
+  local_mocked_responses(function(req) {
+    response_json(429, body = list(error = error))
+  })
+  expect_error(models_chatgpt(), "chatgpt.com/settings/usage")
+})
+
 test_that("ChatGPT registers once and signs out of the selected profile", {
   state <- local_chatgpt()
   chatgpt_login()
