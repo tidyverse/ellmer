@@ -1,6 +1,7 @@
 # ellmer (development version)
 
 * `batch_chat()`, `batch_chat_text()`, and `batch_chat_structured()` now pass built-in tools to the provider, and error if the chat has tools created with `tool()` (@thisisnic, #1227).
+* `batch_chat()`, `batch_chat_text()`, and `batch_chat_structured()` convert newly downloaded results only once (@greglum).
 * New `Chat$get_max_context_length()` returns the maximum context length of the current model, in tokens, so you can compare it with `$get_tokens()`. Where the provider reports it, `models_*()` functions also include it in a new `max_context_length` column, which replaces the `context_length` column of `models_openrouter()` (@nbenn, #1083).
 * `chat_deepseek()` now supports `params(reasoning_effort = ...)` and sends previous thinking back to the model (@songyue-chen, #1229).
 * `chat_deepseek()` no longer supports `params(frequency_penalty)` and `params(presence_penalty)`, which now warn (@songyue-chen, #1257).
