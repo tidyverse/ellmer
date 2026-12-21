@@ -40,6 +40,108 @@ test_that("supports tool calling", {
   test_tools_simple(chat_fun)
 })
 
+test_that("custom tools receive and replay the model's text verbatim", {
+  code <- 'path <- "a\\\\b"\ncat(path, "λ")\n'
+  call <- list(
+    type = "custom_tool_call",
+    id = "ctc_item",
+    call_id = "call_1",
+    name = "run_r",
+    input = code
+  )
+  answer <- list(
+    type = "message",
+    content = list(list(type = "output_text", text = "Done"))
+  )
+  requests <- list()
+  local_mocked_responses(function(req) {
+    requests <<- append(requests, list(req_get_body(req)))
+    item <- if (length(requests) == 1) call else answer
+    response_json(body = list(status = "completed", output = list(item)))
+  })
+
+  chat <- chat_openai(credentials = \() "key", echo = "none")
+  received <- NULL
+  run_r <- function(code) {
+    received <<- code
+    ContentToolResult(
+      value = list(
+        ContentText("a\\b λ"),
+        ContentImageInline("image/png", "YWJj")
+      ),
+      extra = list(origin = "console")
+    )
+  }
+  chat$register_tool(openai_tool_custom(run_r, "Run R code."))
+  expect_equal(as.character(chat$chat("Run this")), "Done")
+  expect_identical(received, code)
+  expect_equal(
+    requests[[1]]$tools[[1]],
+    list(type = "custom", name = "run_r", description = "Run R code.")
+  )
+  turn <- chat$get_turns()[[2]]
+  expect_equal(turn@finish_reason, "tool_use")
+  expect_match(format(turn), code, fixed = TRUE)
+  expect_equal(chat$get_turns()[[3]]@contents[[1]]@extra$origin, "console")
+
+  chat$set_tools(list())
+  chat$chat("Next")
+  input <- requests[[3]]$input
+  expect_length(input, 5)
+  expect_equal(input[[2]], call[names(call) != "id"])
+  expect_equal(
+    input[[3]],
+    list(
+      type = "custom_tool_call_output",
+      call_id = "call_1",
+      output = list(
+        list(type = "input_text", text = "a\\b λ"),
+        list(type = "input_image", image_url = "data:image/png;base64,YWJj")
+      )
+    )
+  )
+})
+
+test_that("custom tools send Lark and regex grammars to OpenAI", {
+  tools <- NULL
+  local_mocked_responses(function(req) {
+    tools <<- req_get_body(req)$tools
+    message <- list(
+      type = "message",
+      content = list(list(type = "output_text", text = "OK"))
+    )
+    response_json(body = list(status = "completed", output = list(message)))
+  })
+
+  chat <- chat_openai(credentials = \() "key", echo = "none")
+  lark <- 'start: "yes" | "no"'
+  regex <- "^item-\\d+$"
+  chat$register_tools(list(
+    openai_tool_custom(identity, "Vote.", name = "vote", grammar = lark),
+    openai_tool_custom(
+      identity,
+      "Pick an item.",
+      grammar = regex,
+      syntax = "regex"
+    )
+  ))
+  chat$chat("What can you do?")
+  expect_equal(
+    tools[[1]]$format,
+    list(type = "grammar", syntax = "lark", definition = lark)
+  )
+  expect_equal(
+    tools[[2]]$format,
+    list(type = "grammar", syntax = "regex", definition = regex)
+  )
+})
+
+test_that("custom tools require a Responses API provider", {
+  custom <- openai_tool_custom(identity, "Echo text.")
+  chat <- chat_openai_compatible("https://example.org", model = "test")
+  expect_error(chat$register_tool(custom), "Responses API")
+})
+
 test_that("tools can return images", {
   vcr::local_cassette("openai-v2-tool-image")
   chat_fun <- chat_openai_test

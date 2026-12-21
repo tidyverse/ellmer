@@ -276,18 +276,26 @@ check_arguments <- function(arguments, formals, call = caller_env()) {
   invisible()
 }
 
-check_tool <- function(x, arg = caller_arg(x), call = caller_env()) {
+check_tool <- function(x, provider, arg = caller_arg(x), call = caller_env()) {
   if (!S7_inherits(x, ToolDef) && !S7_inherits(x, ToolBuiltIn)) {
     stop_input_type(x, "a <ToolDef>", arg = arg, call = call)
   }
+  if (
+    S7_inherits(x, OpenAICustomTool) && !S7_inherits(provider, ProviderOpenAI)
+  ) {
+    cli::cli_abort(
+      "{.fn openai_tool_custom} requires a Responses API provider.",
+      call = call
+    )
+  }
 }
 
-check_tools <- function(x, arg = caller_arg(x), call = caller_env()) {
+check_tools <- function(x, provider, arg = caller_arg(x), call = caller_env()) {
   if (!is_list(x)) {
     stop_input_type(x, "a list", arg = arg, call = call)
   }
   for (i in seq_along(x)) {
-    check_tool(x[[i]], arg = paste0(arg, "[[", i, "]]"), call = call)
+    check_tool(x[[i]], provider, arg = paste0(arg, "[[", i, "]]"), call = call)
   }
 }
 
