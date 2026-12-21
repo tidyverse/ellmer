@@ -2104,12 +2104,15 @@ test_that("update_turn() appends content incrementally", {
   user_turn <- Turn("user", list(ContentText("hi")))
   acc$begin_turn(user_turn)
   acc$update_turn(ContentText("a"))
+  first <- chat$last_turn()
   acc$update_turn(ContentText("b"))
 
   turn <- chat$last_turn()
   expect_length(turn@contents, 2)
   expect_equal(turn@contents[[1]]@text, "a")
+  expect_equal(first@contents, list(ContentText("a")))
   expect_equal(turn@contents[[2]]@text, "b")
+  expect_snapshot(error = TRUE, acc$update_turn("invalid"))
 })
 
 test_that("merge_content_text() merges adjacent text, preserves non-text", {
