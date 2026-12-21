@@ -131,10 +131,10 @@ method(chat_params, ProviderDatabricks) <- function(provider, params) {
     params,
     c(
       temperature = "temperature",
-      topP = "top_p",
-      topK = "top_k",
-      maxTokens = "max_tokens",
-      stopSequences = "stop_sequences"
+      top_p = "top_p",
+      top_k = "top_k",
+      max_tokens = "max_tokens",
+      stop = "stop_sequences"
     )
   )
 }
