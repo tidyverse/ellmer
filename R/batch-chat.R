@@ -213,6 +213,7 @@ BatchJob <- R6::R6Class(
     stage = NULL,
     batch = NULL,
     results = NULL,
+    assistant_turns = NULL,
 
     initialize = function(
       chat,
@@ -350,7 +351,8 @@ BatchJob <- R6::R6Class(
 
     retrieve = function() {
       self$results <- batch_retrieve(self$provider, self$batch)
-      log_turns(self$provider, self$model, self$result_turns())
+      self$assistant_turns <- self$convert_results()
+      log_turns(self$provider, self$model, self$assistant_turns)
 
       self$stage <- "done"
       self$save_state()
@@ -358,6 +360,11 @@ BatchJob <- R6::R6Class(
     },
 
     result_turns = function() {
+      # Saved jobs contain only the raw results.
+      self$assistant_turns %||% self$convert_results()
+    },
+
+    convert_results = function() {
       if (length(self$results) != length(self$user_turns)) {
         cli::cli_abort(c(
           "Provider returned unexpected number of responses.",
