@@ -336,6 +336,11 @@ parallel_turns <- function(
   rpm = 60,
   on_error = "return"
 ) {
+  if (requires_stream(provider)) {
+    cli::cli_abort(
+      "{provider@name} requires streaming and doesn't support {.fn parallel_chat}."
+    )
+  }
   reqs <- map(conversations, function(turns) {
     chat_request(
       provider = provider,

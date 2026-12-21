@@ -50,6 +50,7 @@ reference:
     Community contributed and maintained. Contributions to improve these
     providers are especially welcome.
   contents:
+  - chat_chatgpt
   - chat_cloudflare
   - chat_groq
   - chat_huggingface
@@ -64,6 +65,7 @@ reference:
 
 - subtitle: Provider-specific helpers
   contents:
+  - chatgpt_login
   - google_upload
   - starts_with("claude_file")
   - claude_tool_web_search

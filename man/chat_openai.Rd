@@ -77,9 +77,9 @@ models and features like image generation and web search. If you need to use
 an OpenAI-compatible API from another provider, or the \strong{chat completions}
 API with OpenAI,use \code{\link[=chat_openai_compatible]{chat_openai_compatible()}} instead.
 
-Note that a ChatGPT Plus membership does not grant access to the API.
-You will need to sign up for a developer account (and pay for it) at the
-\href{https://platform.openai.com}{developer platform}.
+\code{chat_openai()} uses an API key and billing through the
+\href{https://platform.openai.com}{developer platform}. To use your ChatGPT
+plan or credits, see \code{\link[=chat_chatgpt]{chat_chatgpt()}}.
 }
 \examples{
 \dontshow{ellmer:::vcr_example_start("chat_openai")}
@@ -97,6 +97,7 @@ Other chatbots:
 \code{\link[=chat_anthropic]{chat_anthropic()}},
 \code{\link[=chat_aws_bedrock]{chat_aws_bedrock()}},
 \code{\link[=chat_azure_openai]{chat_azure_openai()}},
+\code{\link[=chat_chatgpt]{chat_chatgpt()}},
 \code{\link[=chat_cloudflare]{chat_cloudflare()}},
 \code{\link[=chat_databricks]{chat_databricks()}},
 \code{\link[=chat_deepseek]{chat_deepseek()}},
