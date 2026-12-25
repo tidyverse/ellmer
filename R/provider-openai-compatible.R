@@ -286,11 +286,7 @@ method(stream_content, ProviderOpenAICompatible) <- function(
     return(list(ContentThinking(reasoning)))
   }
 
-  text <- delta[["content"]]
-  if (is.null(text)) {
-    return(list())
-  }
-  list(ContentText(text))
+  lapply(c(delta[["content"]], openai_refusal(delta)), ContentText)
 }
 method(stream_merge_chunks, ProviderOpenAICompatible) <- function(
   provider,
@@ -320,18 +316,29 @@ method(value_finish_reason, ProviderOpenAICompatible) <- function(
   provider,
   result
 ) {
-  reason <- result$choices[[1]]$finish_reason
+  choice <- result$choices[[1]]
+  reason <- choice$finish_reason
   if (is.null(reason)) {
     return(NA_character_)
   }
+  refusal <- openai_refusal(choice$delta %||% choice$message)
   switch(
     reason,
-    stop = "success",
+    # The Chat Completions API finishes with "stop" when it refuses the request
+    stop = if (is.null(refusal)) "success" else "content_filter",
     tool_calls = "tool_use",
     length = "max_tokens",
     content_filter = "content_filter",
     I(reason)
   )
+}
+
+# A refusal is sent in its own field, which is null in other responses
+openai_refusal <- function(message) {
+  refusal <- message[["refusal"]]
+  if (is_string(refusal) && nzchar(refusal)) {
+    refusal
+  }
 }
 
 method(value_turn, ProviderOpenAICompatible) <- function(
@@ -368,6 +375,7 @@ method(value_turn, ProviderOpenAICompatible) <- function(
       content <- lapply(message$content, as_content)
     }
   }
+  content <- c(content, lapply(openai_refusal(message), ContentText))
   if (has_name(message, "tool_calls")) {
     calls <- lapply(message$tool_calls, function(call) {
       name <- call$`function`$name
