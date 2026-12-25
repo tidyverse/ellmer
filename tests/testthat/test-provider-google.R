@@ -222,6 +222,25 @@ test_that("merge_gemini_chunks() retains final grounding metadata", {
   )
 })
 
+test_that("blocked prompts are reported as filtered (#1265)", {
+  blocked <- list(promptFeedback = list(blockReason = "PROHIBITED_CONTENT"))
+  local_mocked_responses(\(req) response_json(body = blocked))
+  provider <- google_generate_content_test_provider()
+  chat <- Chat$new(provider, test_model())
+
+  expect_snapshot(. <- chat$chat("Hi", echo = "none"))
+  expect_equal(chat$last_turn()@finish_reason, "content_filter")
+  expect_snapshot(
+    chat$chat_structured("Hi", type = type_string()),
+    error = TRUE
+  )
+
+  # Only the first streamed chunk has the feedback
+  usage <- list(usageMetadata = list(promptTokenCount = 5))
+  merged <- merge_gemini_chunks(blocked, usage)
+  expect_equal(value_finish_reason(provider, merged), "content_filter")
+})
+
 test_that("can handle citations", {
   # based on "Write me a 5-paragraph essay on the history of the tidyverse."
   messages <- c(
