@@ -37,15 +37,14 @@ test_that("system prompt must be a character vector", {
   })
 })
 
-test_that("can retrieve system prompt with last_turn()", {
-  chat1 <- chat_openai_test(system_prompt = NULL)
-  expect_equal(chat1$last_turn("system"), NULL)
-
-  chat2 <- chat_openai_test(system_prompt = "You are from New Zealand")
-  expect_equal(
-    chat2$last_turn("system"),
-    SystemTurn("You are from New Zealand")
-  )
+test_that("last_turn() finds the last turn with the requested role", {
+  chat <- chat_openai_test(system_prompt = NULL)
+  expect_null(chat$last_turn("system"))
+  chat$set_system_prompt("Be brief")
+  chat$set_turns(list(UserTurn("Hi"), AssistantTurn("Hello"), UserTurn("Bye")))
+  expect_equal(chat$last_turn("system"), SystemTurn("Be brief"))
+  expect_equal(chat$last_turn(), AssistantTurn("Hello"))
+  expect_equal(chat$last_turn("user"), UserTurn("Bye"))
 })
 
 test_that("can get and set turns", {

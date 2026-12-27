@@ -394,13 +394,7 @@ Chat <- R6::R6Class(
     last_turn = function(role = c("assistant", "user", "system")) {
       role <- arg_match(role)
 
-      n <- length(private$.turns)
-      switch(
-        role,
-        system = if (private$has_system_prompt()) private$.turns[[1]],
-        assistant = if (n > 1) private$.turns[[n]],
-        user = if (n > 1) private$.turns[[n - 1]]
-      )
+      Find(\(turn) turn@role == role, private$.turns, right = TRUE)
     },
 
     #' @description Submit input to the chatbot, and return the response as a
