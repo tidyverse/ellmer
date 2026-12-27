@@ -62,6 +62,7 @@ test_that("tool follow-ups keep their prompt after a parallel failure", {
   chats <- parallel_chat(chat, list("First", "Second", "Third"))
   expect_s3_class(chats[[1]], "error")
   expect_equal(chats[[2]]$last_turn()@text, "Done")
+  expect_s7_class(chats[[3]]$get_turns()[[3]]@contents[[1]], ContentToolResult)
   expect_equal(chats[[3]]$last_turn()@text, "Third")
 })
 
