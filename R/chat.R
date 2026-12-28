@@ -1649,7 +1649,9 @@ TurnAccumulator <- R6::R6Class(
     update_turn = function(content) {
       idx <- self$turn_idx
       turn <- self$chat_private$.turns[[idx]]
-      turn@contents <- c(turn@contents, list(content))
+      # Earlier chunks are valid. Keep the usual error for invalid input.
+      check <- !S7_inherits(content, Content)
+      prop(turn, "contents", check = check) <- c(turn@contents, list(content))
       self$chat_private$.turns[[idx]] <- turn
       invisible(self)
     },

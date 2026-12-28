@@ -184,3 +184,11 @@
       Error in `chat$stream_async()`:
       ! `controller` must be an <ellmer_stream_controller> object created by `stream_controller()`.
 
+# update_turn() appends content incrementally
+
+    Code
+      acc$update_turn("invalid")
+    Condition
+      Error in `<ellmer::AssistantPartialTurn>@contents`:
+      ! <ellmer::AssistantPartialTurn>@contents must be a list of <Content>s. Element 3 is the string "invalid".
+
