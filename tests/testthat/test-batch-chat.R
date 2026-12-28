@@ -110,24 +110,29 @@ test_that("steps through in logical order, writing to disk at end step", {
   expect_true(completed())
 })
 
-test_that("can run all steps at once", {
+test_that("batch results are converted once per call", {
+  local_tokens()
+  conversions <- 0L
   local_mocked_bindings(
     batch_submit = function(...) list(id = "123"),
     batch_poll = function(...) list(id = "123", results = TRUE),
     batch_status = function(...) list(working = FALSE),
     batch_retrieve = function(...) list(x = 1),
-    batch_result_turn = function(...) list()
+    batch_result_turn = function(...) {
+      conversions <<- conversions + 1L
+      AssistantTurn("hello", tokens = c(1, 2, 0))
+    }
   )
 
   path <- withr::local_tempfile()
-  job <- BatchJob$new(
-    chat = chat_openai_test(),
-    prompts = list("What's your name"),
-    path = path
-  )
-  job$step_until_done()
-  expect_equal(job$stage, "done")
-  expect_equal(job$results, list(x = 1))
+  chat <- chat_openai_test()
+  prompts <- list("What's your name")
+  expect_equal(batch_chat_text(chat, prompts, path), "hello")
+  expect_equal(conversions, 1L)
+
+  expect_equal(batch_chat_text(chat, prompts, path), "hello")
+  expect_equal(conversions, 2L)
+  expect_equal(the$tokens$input, 1)
 })
 
 test_that("step_until_done returns NULL when wait = FALSE and not complete", {
