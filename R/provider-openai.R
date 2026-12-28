@@ -860,6 +860,13 @@ method(batch_poll, ProviderOpenAI) <- function(provider, batch) {
   resp_body_json(resp)
 }
 method(batch_status, ProviderOpenAI) <- function(provider, batch) {
+  if (batch$status == "failed") {
+    errors <- batch$errors$data
+    message <- if (length(errors) > 0) errors[[1]]$message
+    message <- message %||% "The provider didn't return any error details."
+    cli::cli_abort(c("Batch failed validation.", x = "{message}"))
+  }
+
   list(
     working = batch$status != "completed",
     n_processing = batch$request_counts$total - batch$request_counts$completed,
