@@ -44,6 +44,28 @@ test_that("can call tools in parallel", {
   expect_equal(contents_text(turns_1[[4]]), "You rolled 2")
 })
 
+test_that("tool follow-ups keep their prompt after a parallel failure", {
+  chat <- chat_openai_test(system_prompt = NULL)
+  chat$register_tool(tool(\() "ok", name = "ping", description = "Ping"))
+  request <- ContentToolRequest(id = "1", name = "ping")
+  local_mocked_bindings(parallel_turns = function(conversations, ...) {
+    if (length(conversations) == 3) {
+      return(list(
+        simpleError("Failed"),
+        AssistantTurn("Done", tokens = c(1, 1, 0)),
+        AssistantTurn(list(request), tokens = c(1, 1, 0))
+      ))
+    }
+    map(conversations, \(x) AssistantTurn(x[[1]]@text, tokens = c(1, 1, 0)))
+  })
+
+  chats <- parallel_chat(chat, list("First", "Second", "Third"))
+  expect_s3_class(chats[[1]], "error")
+  expect_equal(chats[[2]]$last_turn()@text, "Done")
+  expect_s7_class(chats[[3]]$get_turns()[[3]]@contents[[1]], ContentToolResult)
+  expect_equal(chats[[3]]$last_turn()@text, "Third")
+})
+
 test_that("can have uneven number of turns", {
   vcr::local_cassette("parallel-tool-uneven")
 

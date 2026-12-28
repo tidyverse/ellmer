@@ -91,17 +91,13 @@ parallel_chat <- function(
   # Now get the assistant's response
   assistant_turns <- my_parallel_turns(conversations)
 
-  is_ok <- !map_lgl(assistant_turns, turn_failed)
-  repeat {
-    if (!any(is_ok)) {
-      break
-    }
-    conversations[is_ok] <- append_turns(
-      conversations[is_ok],
-      assistant_turns[is_ok]
+  ok_idx <- which(!map_lgl(assistant_turns, turn_failed))
+  while (length(ok_idx) > 0) {
+    conversations[ok_idx] <- append_turns(
+      conversations[ok_idx],
+      assistant_turns[ok_idx]
     )
 
-    ok_idx <- which(is_ok)
     tool_turns <- map(ok_idx, function(i) {
       turn <- match_tools(assistant_turns[[i]], tools = chat$get_tools())
       turns <- conversations[[i]]
@@ -116,18 +112,19 @@ parallel_chat <- function(
       break
     }
 
-    conversations[is_ok][needs_iter] <- append_turns(
-      conversations[is_ok][needs_iter],
+    follow_up <- ok_idx[needs_iter]
+    conversations[follow_up] <- append_turns(
+      conversations[follow_up],
       tool_turns[needs_iter]
     )
 
-    assistant_turns <- vector("list", length(user_turns))
-    assistant_turns[needs_iter] <- my_parallel_turns(conversations[needs_iter])
-    is_ok[needs_iter] <- !map_lgl(assistant_turns[needs_iter], turn_failed)
+    replies <- my_parallel_turns(conversations[follow_up])
+    assistant_turns[follow_up] <- replies
+    ok_idx <- follow_up[!map_lgl(replies, turn_failed)]
   }
 
   map(seq_along(conversations), function(i) {
-    if (is_ok[[i]]) {
+    if (!turn_failed(assistant_turns[[i]])) {
       turns <- conversations[[i]]
       log_turns(chat$get_provider(), chat$get_model_object(), turns)
       chat$clone()$set_turns(turns)
