@@ -649,7 +649,7 @@ Chat <- R6::R6Class(
     #'   Learn more in `vignette("tool-calling")`.
     #' @param tool A tool definition created by [tool()].
     register_tool = function(tool) {
-      check_tool(tool)
+      check_tool(tool, private$provider)
       if (has_name(private$tools, tool@name)) {
         cli::cli_inform("Replacing existing {tool@name} tool.")
       }
@@ -662,7 +662,7 @@ Chat <- R6::R6Class(
     #'   Learn more in `vignette("tool-calling")`.
     #' @param tools A list of tool definitions created by [tool()].
     register_tools = function(tools) {
-      check_tools(tools)
+      check_tools(tools, private$provider)
 
       for (tool in tools) {
         self$register_tool(tool)
@@ -685,7 +685,7 @@ Chat <- R6::R6Class(
     #'
     #' @param tools A list of tool definitions created with [ellmer::tool()].
     set_tools = function(tools) {
-      check_tools(tools)
+      check_tools(tools, private$provider)
 
       private$tools <- list()
       for (tool_def in tools) {

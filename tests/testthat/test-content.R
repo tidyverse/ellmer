@@ -113,6 +113,16 @@ test_that("ContentToolRequest shows converted arguments", {
   expect_snapshot(cat(format(content)))
 })
 
+test_that("tool results display their returned content", {
+  req <- ContentToolRequest("call", "console", list())
+  text <- ContentText("hello")
+  result <- ContentToolResult(value = text, request = req)
+  expect_match(format(result), "hello")
+
+  result@value <- list(text, ContentText("world"))
+  expect_match(format(result), "hello\nworld")
+})
+
 test_that("ContentToolResult@error requires a string or an error condition", {
   expect_snapshot(error = TRUE, {
     ContentToolResult("id", error = TRUE)

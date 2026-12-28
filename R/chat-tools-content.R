@@ -9,13 +9,13 @@
 # ContentImageInline(...)
 # ContentText("</content-tool>")
 
-turn_contents_expand <- function(turn) {
+turn_contents_expand <- function(turn, expand = expand_content_if_needed) {
   if (length(turn@contents) == 0) {
     # Early return to avoid unlist(list()) yielding NULL
     return(turn)
   }
 
-  contents <- map(turn@contents, expand_content_if_needed)
+  contents <- map(turn@contents, expand)
   turn@contents <- unlist(contents, recursive = FALSE)
   # Make sure all tool results come first in the expanded turn
   turn_contents <- turn_split_tool_results(turn)

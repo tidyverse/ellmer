@@ -71,6 +71,7 @@ tool_rnorm <- tool(
 }
 \seealso{
 Other tool calling helpers:
+\code{\link[=openai_tool_custom]{openai_tool_custom()}},
 \code{\link[=tool]{tool()}},
 \code{\link[=tool_reject]{tool_reject()}}
 }

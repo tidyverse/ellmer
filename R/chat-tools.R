@@ -3,6 +3,9 @@ NULL
 
 is_tool_request <- function(x) S7_inherits(x, ContentToolRequest)
 is_tool_result <- function(x) S7_inherits(x, ContentToolResult)
+is_custom_tool_request <- function(x) {
+  is_tool_request(x) && identical(x@extra$type, "custom_tool_call")
+}
 
 match_tools <- function(turn, tools) {
   if (is.null(turn)) {
@@ -403,6 +406,11 @@ maybe_echo_tool <- function(x, echo = "output") {
       " [{cli::col_blue('tool call')}] ",
       cli_escape(format(x, show = "call_short"))
     )
+    if (is_custom_tool_request(x)) {
+      # cli_text() would collapse whitespace in the source code.
+      input <- x@arguments$input
+      cat(input, if (!endsWith(input, "\n")) "\n", sep = "")
+    }
     return(invisible(x))
   }
 
