@@ -251,6 +251,16 @@ test_that("batch retrieve succeeds even if JSON is mangled", {
   expect_equal(batch_result_turn(provider, model, out[[1]]), NULL)
 })
 
+test_that("batch_status() errors if the batch failed validation", {
+  provider <- chat_openai_test(credentials = \() "key")$get_provider()
+  errors <- list(data = list(list(message = "Invalid {model}.")))
+
+  expect_snapshot(error = TRUE, {
+    batch_status(provider, list(status = "failed", errors = errors))
+    batch_status(provider, list(status = "failed", errors = NULL))
+  })
+})
+
 test_that("can extract dummy response from malformed JSON", {
   expect_equal(
     openai_json_fallback('{"custom_id": "123", '),
