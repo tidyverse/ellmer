@@ -17,9 +17,9 @@ NULL
 #' an OpenAI-compatible API from another provider, or the **chat completions**
 #' API with OpenAI,use [chat_openai_compatible()] instead.
 #'
-#' Note that a ChatGPT Plus membership does not grant access to the API.
-#' You will need to sign up for a developer account (and pay for it) at the
-#' [developer platform](https://platform.openai.com).
+#' `chat_openai()` uses an API key and billing through the
+#' [developer platform](https://platform.openai.com). To use your ChatGPT
+#' plan or credits, see [chat_chatgpt()].
 #'
 #' @param system_prompt A system prompt to set the behavior of the assistant.
 #' @param base_url The base URL to the API endpoint; the default is the

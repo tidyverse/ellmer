@@ -58,6 +58,7 @@ community; contributions to improve them are especially welcome.
 
 ### Community providers
 
+- ChatGPT plans: `chat_chatgpt()`.
 - Cloudflare: `chat_cloudflare()`.
 - Groq: `chat_groq()`.
 - Hugging Face: `chat_huggingface()`.
@@ -98,11 +99,15 @@ freedom, so we have a few recommendations to help you get started:
 ### Authentication
 
 Authentication works a little differently depending on the provider. A
-few popular ones (including OpenAI and Anthropic) require you to obtain
-an API key. We recommend you save it in an environment variable rather
-than using it directly in your code, and if you deploy an app or report
-that uses ellmer to another system, you’ll need to ensure that this
-environment variable is available there, too.
+few popular ones (including `chat_openai()` and `chat_anthropic()`)
+require you to obtain an API key. We recommend you save it in an
+environment variable rather than using it directly in your code, and if
+you deploy an app or report that uses ellmer to another system, you’ll
+need to ensure that this environment variable is available there, too.
+
+To use your ChatGPT plan or credits on your own computer, sign in once
+with `chatgpt_login()`, then use `chat_chatgpt()`. Your sign-in persists
+across R sessions.
 
 ellmer also automatically detects many of the OAuth or IAM-based
 credentials used by the big cloud providers (currently

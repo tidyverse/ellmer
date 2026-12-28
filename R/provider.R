@@ -97,6 +97,17 @@ test_provider <- function(name = "", base_url = "", ...) {
 
 # Create a request------------------------------------
 
+# Some APIs stream every response, including when the caller wants
+# to collect the whole answer silently.
+requires_stream <- new_generic(
+  "requires_stream",
+  "provider",
+  function(provider) {
+    S7_dispatch()
+  }
+)
+method(requires_stream, Provider) <- function(provider) FALSE
+
 base_request <- new_generic("base_request", "provider", function(provider) {
   S7_dispatch()
 })
@@ -417,10 +428,13 @@ model_max_context_length <- function(provider, model) {
 
 the$model_listings <- new_environment()
 
-# Lists the provider's models once per session. A listing that fails isn't
-# cached, so a later call can try again.
+# List models once per provider and profile in this R session. A listing
+# that fails isn't cached, so a later call can try again.
 model_listing <- function(provider) {
   key <- paste(provider@name, provider@base_url, sep = "|")
+  if (S7::prop_exists(provider, "profile") && !is.null(provider@profile)) {
+    key <- paste(key, provider@profile, sep = "|")
+  }
   if (env_has(the$model_listings, key)) {
     return(the$model_listings[[key]])
   }
