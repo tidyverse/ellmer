@@ -291,6 +291,28 @@ test_that("value_turn() doesn't parse truncated JSON (#1126)", {
   expect_equal(turn@finish_reason, "max_tokens")
 })
 
+test_that("refusals are kept as text and reported as filtered (#1265)", {
+  local_mocked_responses(function(req) {
+    refusal <- list(type = "refusal", refusal = "I can't help with that.")
+    response_json(
+      body = list(
+        status = "completed",
+        output = list(list(type = "message", content = list(refusal)))
+      )
+    )
+  })
+  chat <- chat_openai(model = "gpt-4.1", credentials = \() "key")
+
+  expect_snapshot(. <- chat$chat("Hi", echo = "none"))
+  expect_equal(chat$last_turn()@text, "I can't help with that.")
+  expect_equal(chat$last_turn()@finish_reason, "content_filter")
+
+  expect_snapshot(
+    chat$chat_structured("Hi", type = type_string()),
+    error = TRUE
+  )
+})
+
 test_that("value_turn() keeps OpenAI citation metadata without grounded_span", {
   provider <- chat_openai(credentials = \() "key")$get_provider()
   annotation <- list(
@@ -388,6 +410,28 @@ test_that("stream_text() excludes OpenAI annotations", {
     ),
     "answer"
   )
+})
+
+test_that("a tool call takes priority over a refusal (#1265)", {
+  provider <- chat_openai(credentials = \() "key")$get_provider()
+  refusal <- list(type = "refusal", refusal = "I can't help with that.")
+  result <- list(
+    status = "completed",
+    output = list(
+      list(type = "message", content = list(refusal)),
+      list(type = "function_call", name = "f", arguments = "{}", call_id = "1")
+    )
+  )
+  expect_equal(value_finish_reason(provider, result), "tool_use")
+})
+
+test_that("stream_text() includes refusals once (#1265)", {
+  provider <- chat_openai(credentials = \() "key")$get_provider()
+  delta <- list(type = "response.refusal.delta", delta = "I can't")
+  done <- list(type = "response.refusal.done", refusal = "I can't")
+
+  expect_equal(stream_text(provider, delta), "I can't")
+  expect_null(stream_text(provider, done))
 })
 
 test_that("value_turn() handles web_search_call action types", {

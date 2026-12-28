@@ -240,6 +240,65 @@ test_that("value_turn extracts reasoning_content and reasoning", {
   expect_equal(turn@contents[[2]]@text, "The answer is 42.")
 })
 
+test_that("refusals are kept as text and reported as filtered (#1265)", {
+  body <- list(
+    choices = list(list(
+      finish_reason = "stop",
+      message = list(role = "assistant", refusal = "I can't help with that.")
+    ))
+  )
+  local_mocked_responses(\(req) response_json(body = body))
+  chat <- chat_openai_compatible(
+    "https://example.com",
+    model = "gpt-4.1",
+    credentials = \() "key"
+  )
+
+  expect_snapshot(. <- chat$chat("Hi", echo = "none"))
+  expect_equal(chat$last_turn()@text, "I can't help with that.")
+  expect_equal(chat$last_turn()@finish_reason, "content_filter")
+
+  expect_snapshot(
+    chat$chat_structured("Hi", type = type_string()),
+    error = TRUE
+  )
+})
+
+test_that("streamed refusals are kept as text (#1265)", {
+  stub <- ProviderOpenAICompatible(name = "", base_url = "")
+  events <- lapply(
+    c(
+      '{"choices": [{"index": 0, "delta": {"content": "", "refusal": null}}]}',
+      '{"choices": [{"index": 0, "delta": {"refusal": "I can"}}]}',
+      '{"choices": [{"index": 0, "delta": {"refusal": "not help."}}]}',
+      '{"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}'
+    ),
+    jsonlite::parse_json
+  )
+
+  text <- lapply(events, \(event) stream_text(stub, event))
+  expect_equal(text, list("", "I can", "not help.", NULL))
+
+  result <- reduce(events, \(x, y) stream_merge_chunks(stub, x, y))
+  turn <- value_turn(stub, test_model(), result)
+  expect_equal(turn@text, "I cannot help.")
+  expect_equal(turn@finish_reason, "content_filter")
+})
+
+test_that("a null or empty refusal is ignored (#1265)", {
+  stub <- ProviderOpenAICompatible(name = "", base_url = "")
+
+  for (refusal in list(NULL, "")) {
+    message <- list(role = "assistant", content = "Hi", refusal = refusal)
+    result <- list(
+      choices = list(list(finish_reason = "stop", message = message))
+    )
+    turn <- value_turn(stub, test_model(), result)
+    expect_equal(turn@contents, list(ContentText("Hi")))
+    expect_equal(turn@finish_reason, "success")
+  }
+})
+
 test_that("as_json drops reasoning_content by default", {
   stub <- ProviderOpenAICompatible(name = "", base_url = "")
 

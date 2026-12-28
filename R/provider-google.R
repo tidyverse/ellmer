@@ -410,7 +410,9 @@ method(value_finish_reason, ProviderGoogleGenerateContent) <- function(
   candidate <- result$candidates[[1]]
   reason <- candidate$finishReason
   if (is.null(reason)) {
-    return(NA_character_)
+    # There are no candidates when the prompt itself is blocked
+    is_blocked <- !is.null(result$promptFeedback$blockReason)
+    return(if (is_blocked) "content_filter" else NA_character_)
   }
   switch(
     reason,
@@ -954,7 +956,7 @@ merge_parts <- function() {
 # Put it all together...
 # https://ai.google.dev/api/generate-content#v1beta.GenerateContentResponse
 merge_gemini_chunks <- merge_objects(
-  candidates = merge_candidate_lists(
+  candidates = merge_optional(merge_candidate_lists(
     content = merge_objects(
       role = merge_any_or_empty(),
       parts = merge_parts()
@@ -967,8 +969,8 @@ merge_gemini_chunks <- merge_objects(
     groundingMetadata = merge_last_non_null(),
     urlContextMetadata = merge_last_non_null(),
     tokenCount = merge_last()
-  ),
-  promptFeedback = merge_last(),
+  )),
+  promptFeedback = merge_last_non_null(),
   usageMetadata = merge_last()
 )
 

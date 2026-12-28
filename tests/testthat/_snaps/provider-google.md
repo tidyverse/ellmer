@@ -23,3 +23,19 @@
       ! Gemini doesn't support "application/vnd.ms-excel" documents.
       i Convert the document to plain text or PDF first.
 
+# blocked prompts are reported as filtered (#1265)
+
+    Code
+      . <- chat$chat("Hi", echo = "none")
+    Condition
+      Warning:
+      Response was filtered by the provider's content moderation policy.
+
+---
+
+    Code
+      chat$chat_structured("Hi", type = type_string())
+    Condition
+      Error:
+      ! Response was filtered by the provider's content moderation policy.
+

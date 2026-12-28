@@ -254,8 +254,11 @@ method(stream_content, ProviderOpenAI) <- function(
   event,
   completion = NULL
 ) {
-  if (event$type == "response.output_text.delta") {
+  if (
+    event$type %in% c("response.output_text.delta", "response.refusal.delta")
+  ) {
     # https://platform.openai.com/docs/api-reference/responses-streaming/response/output_text/delta
+    # https://platform.openai.com/docs/api-reference/responses-streaming/response/refusal/delta
     if (is.null(event$delta)) {
       return(list())
     }
@@ -329,11 +332,19 @@ method(value_finish_reason, ProviderOpenAI) <- function(provider, result) {
     return(NA_character_)
   }
   if (identical(status, "completed")) {
-    # The Responses API reports "completed" when the model calls a tool
+    # The Responses API reports "completed" when the model calls a tool or
+    # refuses the request
     has_tool_call <- any(map_lgl(result$output, function(output) {
       identical(output$type, "function_call")
     }))
-    return(if (has_tool_call) "tool_use" else "success")
+    has_refusal <- any(map_lgl(result$output, function(output) {
+      identical(output$type, "message") &&
+        any(map_lgl(output$content, \(x) identical(x$type, "refusal")))
+    }))
+    if (has_tool_call) {
+      return("tool_use")
+    }
+    return(if (has_refusal) "content_filter" else "success")
   }
   if (!identical(status, "incomplete")) {
     return(I(status))
@@ -357,6 +368,9 @@ method(value_turn, ProviderOpenAI) <- function(
   contents <- list_c(lapply(result$output, function(output) {
     if (output$type == "message") {
       list_c(lapply(output$content, function(content) {
+        if (identical(content$type, "refusal")) {
+          return(list(ContentText(content$refusal)))
+        }
         if (!identical(content$type, "output_text") && !is.null(content$type)) {
           return(list())
         }
