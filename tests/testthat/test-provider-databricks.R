@@ -52,6 +52,33 @@ test_that("can use images", {
   # test_images_remote(chat_databricks)
 })
 
+test_that("params use the field names the Databricks API expects", {
+  withr::local_envvar(
+    DATABRICKS_HOST = "https://example.cloud.databricks.com",
+    DATABRICKS_TOKEN = "token"
+  )
+  chat <- chat_databricks(
+    params = params(
+      temperature = 0.5,
+      top_p = 0.9,
+      top_k = 5,
+      max_tokens = 100,
+      stop_sequences = "STOP"
+    )
+  )
+  body <- chat_body(chat$get_provider(), chat$get_model_object())
+
+  expect_equal(body$temperature, 0.5)
+  expect_equal(body$top_p, 0.9)
+  expect_equal(body$top_k, 5)
+  expect_equal(body$max_tokens, 100)
+  expect_equal(body$stop, "STOP")
+  expect_null(body$topP)
+  expect_null(body$topK)
+  expect_null(body$maxTokens)
+  expect_null(body$stopSequences)
+})
+
 # Auth --------------------------------------------------------------------
 
 test_that("Databricks PATs are detected correctly", {
