@@ -340,6 +340,77 @@ test_that("we can merge Snowflake's tool_use chunk format", {
   expect_equal(turn@contents[[1]]@arguments, list(x = 5))
 })
 
+test_that("Snowflake replays only complete Claude thinking blocks", {
+  chat <- chat_snowflake(
+    account = "testorg-test_account",
+    credentials = \() "placeholder",
+    model = "test"
+  )
+  provider <- chat$get_provider()
+  block <- list(
+    type = "anthropic",
+    anthropic = list(thinking = list(thinking = "block", signature = "opaque"))
+  )
+  text <- list(type = "text", text = "answer")
+  message <- list(content_list = list(block, text))
+  result <- list(choices = list(list(message = message)))
+  turn <- value_turn(provider, test_model(), result)
+
+  expect_s7_class(turn@contents[[1]], ContentThinking)
+  expect_equal(turn@text, "answer")
+  expect_equal(as_json(provider, turn)$content_list, message$content_list)
+
+  turn@contents <- list(
+    ContentThinking("block"),
+    ContentThinking("", extra = list(signature = "opaque")),
+    ContentText("answer")
+  )
+  expect_equal(as_json(provider, turn)$content_list, list(text))
+})
+
+test_that("Snowflake keeps streamed Claude blocks and text in order", {
+  chat <- chat_snowflake(
+    account = "testorg-test_account",
+    credentials = \() "placeholder",
+    model = "test"
+  )
+  provider <- chat$get_provider()
+  chunk <- function(delta) list(choices = list(list(delta = delta)))
+  thinking <- function(..., prior = list()) {
+    block <- list(type = "anthropic", anthropic = list(thinking = list(...)))
+    chunk(list(type = "anthropic", content_list = c(prior, list(block))))
+  }
+  text <- list(type = "text", text = "one")
+  chunks <- list(
+    thinking(thinking = "blo"),
+    thinking(thinking = "ck"),
+    thinking(signature = "opa"),
+    thinking(signature = "que"),
+    thinking(thinking = "adjacent", signature = "opaque-two"),
+    chunk(text),
+    thinking(thinking = "second"),
+    thinking(signature = "placeholder", prior = list(text)),
+    chunk(list(type = "text", text = "two"))
+  )
+  result <- NULL
+  for (event in chunks) {
+    result <- stream_merge_chunks(provider, result, event)
+  }
+
+  expect_length(stream_content(provider, chunks[[3]]), 0)
+  turn <- value_turn(provider, test_model(), result)
+  expect_equal(
+    turn@contents,
+    list(
+      ContentThinking("block", extra = list(signature = "opaque")),
+      ContentThinking("adjacent", extra = list(signature = "opaque-two")),
+      ContentText("one"),
+      ContentThinking("second", extra = list(signature = "placeholder")),
+      ContentText("two")
+    )
+  )
+})
+
 test_that("stream_content extracts text from Snowflake's delta format", {
   withr::local_envvar(
     SNOWFLAKE_ACCOUNT = "testorg-test_account",

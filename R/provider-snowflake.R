@@ -202,6 +202,8 @@ method(stream_merge_chunks, ProviderSnowflakeCortex) <- function(
           input = delta$input %||% ""
         )
       )
+    } else if (delta$type == "anthropic") {
+      content_list <- delta$content_list
     } else {
       content_list <- list(
         list(
@@ -217,22 +219,32 @@ method(stream_merge_chunks, ProviderSnowflakeCortex) <- function(
   }
 
   content_list <- result$choices[[1]]$message$content_list
+  last <- length(content_list)
+  previous <- if (last > 0) content_list[[last]]
 
   if (delta$type == "text") {
-    text_idx <- NULL
-    for (i in rev(seq_along(content_list))) {
-      if (identical(content_list[[i]]$type, "text")) {
-        text_idx <- i
-        break
-      }
-    }
-    if (is.null(text_idx)) {
-      content_list[[length(content_list) + 1L]] <- list(
+    if (identical(previous$type, "text")) {
+      paste(content_list[[last]]$text) <- delta$text %||% ""
+    } else {
+      append(content_list) <- list(
         type = "text",
         text = delta$text %||% ""
       )
+    }
+  } else if (delta$type == "anthropic" && length(delta$content_list) > 0) {
+    # Only the last item carries the new fragment. Thinking precedes the
+    # signature, so more thinking after a signature starts a new block.
+    block <- delta$content_list[[length(delta$content_list)]]
+    fragment <- block$anthropic$thinking
+    thinking <- previous$anthropic$thinking
+    has_signature <- nzchar(thinking$signature %||% "")
+    new_block <- has_signature && nzchar(fragment$thinking %||% "")
+    if (is.null(thinking) || is.null(fragment) || new_block) {
+      append(content_list) <- block
     } else {
-      paste(content_list[[text_idx]]$text) <- delta$text %||% ""
+      paste(thinking$thinking) <- fragment$thinking %||% ""
+      paste(thinking$signature) <- fragment$signature %||% ""
+      content_list[[last]]$anthropic$thinking <- thinking
     }
   } else if (delta$type == "tool_use") {
     if (!is.null(delta$tool_use_id)) {
@@ -288,6 +300,15 @@ method(value_turn, ProviderSnowflakeCortex) <- function(
         } else {
           ContentText(content$text)
         }
+      } else if (
+        identical(content$type, "anthropic") &&
+          !is.null(content$anthropic$thinking)
+      ) {
+        thinking <- content$anthropic$thinking
+        ContentThinking(
+          thinking$thinking %||% "",
+          extra = list(signature = thinking$signature)
+        )
       } else if (identical(content$type, "tool_use")) {
         # Streaming produces flat format; non-streaming has nested tool_use
         if (!is.null(content[["tool_use"]])) {
@@ -339,8 +360,11 @@ method(as_json, list(ProviderSnowflakeCortex, Turn)) <- function(
     # tool result in textual format here, too -- otherwise it gets confused,
     # like it can't see the output.
     content <- tool_string(x@contents[[1]])
-  } else if (S7_inherits(x@contents[[1]], ContentToolRequest)) {
-    # Tool-only response (no preceding text).
+  } else if (
+    S7_inherits(x@contents[[1]], ContentToolRequest) ||
+      S7_inherits(x@contents[[1]], ContentThinking)
+  ) {
+    # A tool request or thinking block can precede the text.
     content <- "<empty>"
   } else {
     cli::cli_abort("Unsupported content type: {.cls {class(x@contents[[1]])}}.")
@@ -366,6 +390,24 @@ method(as_json, list(ProviderSnowflakeCortex, ToolDef)) <- function(
         description = x@description,
         input_schema = as_json(provider, x@arguments, ...)
       )
+    )
+  )
+}
+
+method(as_json, list(ProviderSnowflakeCortex, ContentThinking)) <- function(
+  provider,
+  x,
+  ...
+) {
+  # Cortex rejects thinking blocks if either field is empty.
+  signature <- x@extra$signature
+  if (!nzchar(x@thinking) || !nzchar(signature %||% "")) {
+    return(NULL)
+  }
+  list(
+    type = "anthropic",
+    anthropic = list(
+      thinking = list(thinking = x@thinking, signature = signature)
     )
   )
 }
