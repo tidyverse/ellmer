@@ -343,7 +343,7 @@ test_that("we can merge Snowflake's tool_use chunk format", {
 test_that("Snowflake replays only complete Claude thinking blocks", {
   chat <- chat_snowflake(
     account = "testorg-test_account",
-    credentials = function() "placeholder",
+    credentials = \() "placeholder",
     model = "test"
   )
   provider <- chat$get_provider()
@@ -371,7 +371,7 @@ test_that("Snowflake replays only complete Claude thinking blocks", {
 test_that("Snowflake keeps streamed Claude blocks and text in order", {
   chat <- chat_snowflake(
     account = "testorg-test_account",
-    credentials = function() "placeholder",
+    credentials = \() "placeholder",
     model = "test"
   )
   provider <- chat$get_provider()

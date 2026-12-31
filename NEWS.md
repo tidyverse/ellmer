@@ -10,6 +10,7 @@
 * `chat_openrouter()` no longer errors when `chat_structured()` is used with a `required = FALSE` type and an OpenAI model (@thisisnic, #1222).
 * `chat_openrouter()` no longer errors with free models (@thisisnic, #1236).
 * `chat_posit()` and `models_posit()` now report prices for all current Posit AI models (@thisisnic, #1226).
+* `chat_snowflake()` now handles Claude thinking blocks in streamed and non-streamed responses and replays complete blocks on subsequent turns (@Golden007-prog, #1256).
 * `models_aws_bedrock()` with `api = "messages"` or `api = "responses"` now lists models from `base_url` and `AWS_ENDPOINT_URL_BEDROCK_MANTLE`, the same as chat requests (@karawoo, #1205).
 * `parallel_chat_structured()` and `batch_chat_structured()` now record truncated, filtered, and unparseable responses in `.error` (@kbenoit, #1126).
 
